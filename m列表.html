@@ -1,684 +1,941 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>浙江山峰清单 · 海拔与出行条件</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2326606B'/%3E%3Cpath d='M4 24 L12 10 L17 18 L21 13 L28 24 Z' fill='%23F2F2ED'/%3E%3C/svg%3E">
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 元旦 · 浙江省内爬山清单（v3 · 按海拔排序）</title>
 <style>
-  :root{
-    --paper:#f2f2ed;
-    --paper-deep:#e8eae4;
-    --ink:#172320;
-    --ink-soft:#56665f;
-    --ink-faint:#7d8b85;
-    --rule:#d3d8d1;
-    --rule-strong:#b7bfb7;
-    --frost:#26606b;
-    --frost-soft:#dfe9e9;
-    --alarm:#a33a2e;
-    --alarm-deep:#8d2f25;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
-    font-size:15px;
-    line-height:1.6;
-  }
-  .wrap{
-    max-width:1280px;
-    margin:0 auto;
-    padding:28px 18px 56px;
-  }
-
-  /* ===== 报头 ===== */
-  .mast{
-    display:grid;
-    gap:18px;
-    padding-bottom:20px;
-    border-bottom:2px solid var(--ink);
-  }
-  .kicker{
-    font-size:12px;
-    letter-spacing:.14em;
-    color:var(--frost);
-    margin:0 0 8px;
-  }
-  .mast h1{
-    margin:0;
-    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
-    font-size:clamp(30px,7vw,54px);
-    line-height:1.12;
-    font-weight:700;
-    letter-spacing:.015em;
-  }
-  .mast h1 em{
-    font-style:normal;
-    color:var(--frost);
-  }
-  .lede{
-    margin:12px 0 0;
-    max-width:38em;
-    color:var(--ink-soft);
-    font-size:14px;
-  }
-  .meta{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px 18px;
-    align-content:start;
-  }
-  .meta div{
-    border-top:1px solid var(--rule);
-    padding-top:6px;
-    min-width:0;
-  }
-  .meta .k{
-    font-size:11px;
-    letter-spacing:.08em;
-    color:var(--ink-faint);
-    display:block;
-  }
-  .meta .v{
-    font-size:13px;
-    font-weight:600;
-  }
-
-  /* 统计条 */
-  .stats{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:1px;
-    margin-top:22px;
-    background:var(--rule);
-    border:1px solid var(--rule);
-  }
-  .stat{
-    background:var(--paper);
-    padding:12px 14px;
-  }
-  .stat b{
-    display:block;
-    font-size:22px;
-    line-height:1.2;
-    font-variant-numeric:tabular-nums;
-    font-weight:700;
-  }
-  .stat span{
-    font-size:11.5px;
-    color:var(--ink-soft);
-  }
-  .stat.is-alarm b{color:var(--alarm)}
-
-  /* ===== 说明 ===== */
-  .notes{
-    margin-top:26px;
-    display:grid;
-    gap:14px;
-  }
-  .notes h2{
-    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
-    font-size:16px;
-    margin:0 0 4px;
-    font-weight:700;
-  }
-  .notes ol{
-    margin:0;
-    padding-left:1.15em;
-    color:var(--ink-soft);
-    font-size:13px;
-    line-height:1.7;
-  }
-  .notes ol li::marker{
-    color:var(--frost);
-    font-size:12px;
-  }
-  .callout{
-    border-left:3px solid var(--alarm);
-    padding:2px 0 2px 12px;
-    font-size:13px;
-    color:var(--ink-soft);
-  }
-
-  /* ===== 控制条 ===== */
-  .controls{
-    margin-top:26px;
-    padding:14px 0;
-    border-top:1px solid var(--rule);
-    border-bottom:1px solid var(--rule);
-    display:grid;
-    gap:12px;
-  }
-  .chips{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-  .chip{
-    appearance:none;
-    border:1px solid var(--rule-strong);
-    background:transparent;
-    color:var(--ink);
-    font:inherit;
-    font-size:13px;
-    padding:9px 13px;
-    border-radius:2px;
-    cursor:pointer;
-    min-height:40px;
-    transition:background .15s,color .15s,border-color .15s;
-  }
-  .chip:hover{border-color:var(--frost);color:var(--frost)}
-  .chip[aria-pressed="true"]{
-    background:var(--frost);
-    border-color:var(--frost);
-    color:#fff;
-  }
-  .chip:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
-  .tools{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    align-items:center;
-  }
-  .tools input[type="search"]{
-    flex:1 1 200px;
-    min-width:0;
-    min-height:42px;
-    font-family:inherit;
-    font-size:16px;
-    padding:9px 12px;
-    border:1px solid var(--rule-strong);
-    border-radius:2px;
-    background:#fbfbf8;
-    color:var(--ink);
-  }
-  .tools select{
-    min-height:42px;
-    font-family:inherit;
-    font-size:14px;
-    padding:9px 10px;
-    border:1px solid var(--rule-strong);
-    border-radius:2px;
-    background:#fbfbf8;
-    color:var(--ink);
-  }
-  .count{
-    font-size:12.5px;
-    color:var(--ink-soft);
-    font-variant-numeric:tabular-nums;
-  }
-
-  /* ===== 桌面表格 ===== */
-  .table-wrap{display:none}
-  .empty{
-    display:none;
-    padding:38px 0;
-    text-align:center;
-    color:var(--ink-soft);
-    font-size:14px;
-  }
-  .empty.on{display:block}
-
-  /* ===== 移动卡片 ===== */
-  .cards{
-    display:grid;
-    gap:1px;
-    background:var(--rule);
-    border-bottom:1px solid var(--rule);
-    margin-top:4px;
-  }
-  .card{
-    background:var(--paper);
-    padding:14px 0 16px;
-  }
-  .card-top{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:10px;
-  }
-  .card-name{
-    font-size:16px;
-    font-weight:700;
-    line-height:1.35;
-  }
-  .card-alt{
-    font-variant-numeric:tabular-nums;
-    font-size:13px;
-    color:var(--ink-soft);
-    white-space:nowrap;
-  }
-  .card-alt b{color:var(--ink);font-size:15px}
-  .card-tags{
-    display:flex;
-    flex-wrap:wrap;
-    gap:6px;
-    margin:8px 0 10px;
-  }
-  .tag{
-    font-size:11.5px;
-    padding:3px 8px;
-    border:1px solid var(--rule-strong);
-    color:var(--ink-soft);
-    border-radius:2px;
-  }
-  .tag.near{
-    background:var(--alarm);
-    border-color:var(--alarm);
-    color:#fff;
-    font-weight:600;
-  }
-  .card-grid{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);
-    gap:6px 12px;
-    font-size:12.5px;
-  }
-  .card-grid .k{
-    color:var(--ink-faint);
-    font-size:11.5px;
-  }
-  .card-grid .v{
-    color:var(--ink);
-    min-width:0;
-    word-break:break-word;
-  }
-  .card-bar{
-    display:block;
-    height:2px;
-    background:var(--rule);
-    margin-top:10px;
-    position:relative;
-  }
-  .card-bar i{
-    position:absolute;
-    left:0;top:0;bottom:0;
-    background:var(--frost);
-  }
-
-  footer{
-    margin-top:32px;
-    padding-top:16px;
-    border-top:1px solid var(--rule);
-    font-size:12px;
-    color:var(--ink-faint);
-    line-height:1.7;
-    max-width:62em;
-  }
-
-  /* ===== 宽屏 ===== */
-  @media (min-width:820px){
-    body{font-size:15px}
-    .wrap{padding:44px 40px 72px}
-    .mast{
-      grid-template-columns:minmax(0,1fr) 340px;
-      gap:40px;
-      align-items:end;
-      padding-bottom:26px;
-    }
-    .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .stats{
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      margin-top:26px;
-    }
-    .stat{padding:16px 18px}
-    .stat b{font-size:26px}
-    .notes{
-      grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-      gap:32px 44px;
-      margin-top:32px;
-    }
-    .callout{grid-column:1 / -1}
-    .controls{
-      grid-template-columns:minmax(0,1fr) auto;
-      align-items:center;
-      gap:20px;
-    }
-    .cards{display:none}
-    .table-wrap{display:block;margin-top:2px}
-  }
-
-  @media (min-width:820px){
-    table{
-      width:100%;
-      border-collapse:collapse;
-      table-layout:fixed;
-      margin-top:2px;
-    }
-    colgroup col:nth-child(1){width:14%}
-    colgroup col:nth-child(2){width:7.5%}
-    colgroup col:nth-child(3){width:7.5%}
-    colgroup col:nth-child(4){width:16%}
-    colgroup col:nth-child(5){width:9%}
-    colgroup col:nth-child(6){width:12.5%}
-    colgroup col:nth-child(7){width:12%}
-    colgroup col:nth-child(8){width:7.5%}
-    colgroup col:nth-child(9){width:8%}
-    colgroup col:nth-child(10){width:7%}
-    thead th{
-      position:sticky;
-      top:0;
-      z-index:2;
-      background:var(--paper);
-      text-align:left;
-      font-weight:600;
-      font-size:12.5px;
-      color:var(--ink);
-      padding:12px 10px 10px;
-      border-bottom:1.5px solid var(--ink);
-      white-space:nowrap;
-      vertical-align:bottom;
-    }
-    thead th.num{text-align:right}
-    tbody td{
-      padding:12px 10px;
-      font-size:13px;
-      line-height:1.55;
-      border-bottom:1px solid var(--rule);
-      vertical-align:top;
-      color:var(--ink-soft);
-      word-break:break-word;
-    }
-    tbody tr:hover td{background:#eaeee7}
-    td.name{
-      color:var(--ink);
-      font-weight:600;
-      font-size:13.5px;
-    }
-    td.alt{
-      padding-right:14px;
-    }
-    .alt-val{
-      display:block;
-      text-align:right;
-      font-variant-numeric:tabular-nums;
-      color:var(--ink);
-      font-weight:700;
-      font-size:13.5px;
-    }
-    .alt-val .u{font-weight:400;font-size:11px;color:var(--ink-faint);margin-left:2px}
-    .alt-bar{
-      display:block;
-      height:2px;
-      background:#dde2da;
-      margin:7px 0 0 auto;
-      width:100%;
-      position:relative;
-    }
-    .alt-bar i{position:absolute;right:0;top:0;bottom:0;background:var(--frost)}
-    td.km{
-      text-align:right;
-      font-variant-numeric:tabular-nums;
-    }
-    td.km.near{
-      background:var(--alarm);
-      color:#fff;
-      font-weight:700;
-    }
-    tbody tr:hover td.km.near{background:var(--alarm-deep)}
-    td.hike{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <!-- ===== 报头 ===== -->
-  <header class="mast">
-    <div>
-      <p class="kicker">浙江 · 山峰海拔 / 车程 / 进山条件 对照</p>
-      <h1><em>登高清单</em></h1>
-      <p class="lede">按主峰海拔降序排列，从美院象山地铁站自驾出发，逐项标明停车、门票、接驳与最短徒步往返。距离小于 100 km 的行以红色标出。</p>
-    </div>
-    <div class="meta">
-      <div><span class="k">起点</span><span class="v">美院象山地铁站</span></div>
-      <div><span class="k">排序</span><span class="v">主峰海拔，高 → 低</span></div>
-      <div><span class="k">口径</span><span class="v">自驾到登山口里程</span></div>
-    </div>
-  </header>
-
-  <!-- ===== 统计 ===== -->
-  <div class="stats" aria-label="清单概览">
-    <div class="stat"><b id="statTotal">—</b><span>收录山峰</span></div>
-    <div class="stat"><b id="statTop">—</b><span>最高海拔（黄茅尖，m）</span></div>
-    <div class="stat is-alarm"><b id="statNear">—</b><span>100 km 以内（座）</span></div>
-    <div class="stat"><b id="statFree">—</b><span>无大门票（座）</span></div>
-  </div>
-
-  <!-- ===== 说明 ===== -->
-  <section class="notes" aria-label="读表说明">
-    <div>
-      <h2>怎么读这张表</h2>
-      <ol>
-        <li>距离是<b>车到登山口</b>的里程，不是直线距离；节假日堵车、山区绕行会再加 20–60 分钟。</li>
-        <li>海拔条只为横向比较，最低刻度 800 m，不是等高线。</li>
-        <li>“最短往返徒步”是从登山口原路往返，不含自驾里程；公路直达的山峰数值很短。</li>
-        <li>红色行 = 100 km 以内，适合元旦当天来回。</li>
-      </ol>
-    </div>
-    <div>
-      <h2>状态随时会变</h2>
-      <ol>
-        <li>元旦属追雾凇、日出高峰，热门点位车位凌晨就会满。</li>
-        <li>冰雪、结冰、森林防火都能让“常规开放”的山当场劝返。</li>
-        <li>保护区类山峰（清凉峰核心区等）不存在“买票进山”这回事。</li>
-        <li>景区看各自公众号，太子尖走游临安，山野线看属地镇村通知。</li>
-      </ol>
-    </div>
-    <div class="callout">票价为参考区间，村内车位多为村民自主收费，现场可能浮动；索道不算景区接驳大巴。</div>
-  </section>
-
-  <!-- ===== 控制条 ===== -->
-  <section class="controls" aria-label="筛选与排序">
-    <div class="chips" id="chips" role="group" aria-label="筛选">
-      <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
-      <button class="chip" type="button" data-filter="near" aria-pressed="false">100 km 以内</button>
-      <button class="chip" type="button" data-filter="free" aria-pressed="false">无大门票</button>
-      <button class="chip" type="button" data-filter="shuttle" aria-pressed="false">有接驳车</button>
-      <button class="chip" type="button" data-filter="transit" aria-pressed="false">公交可近</button>
-    </div>
-    <div class="tools">
-      <input type="search" id="q" placeholder="搜索山名、停车点或开放状态" aria-label="搜索">
-      <select id="sort" aria-label="排序方式">
-        <option value="alt">海拔 高 → 低</option>
-        <option value="altAsc">海拔 低 → 高</option>
-        <option value="km">距离 近 → 远</option>
-        <option value="kmFar">距离 远 → 近</option>
-      </select>
-    </div>
-  </section>
-  <p class="count" id="count" style="margin:12px 0 0">—</p>
-
-  <!-- ===== 表格（宽屏） ===== -->
-  <div class="table-wrap">
-    <table id="table">
-      <colgroup>
-        <col><col><col><col><col><col><col><col><col><col>
-      </colgroup>
-      <thead>
-        <tr>
-          <th scope="col">名称</th>
-          <th scope="col">海拔 m</th>
-          <th scope="col" class="num">距离 km</th>
-          <th scope="col">停车参考（是否紧缺）</th>
-          <th scope="col">停车费</th>
-          <th scope="col">门票 / 费用</th>
-          <th scope="col">是否开放（元旦预判）</th>
-          <th scope="col">接驳车</th>
-          <th scope="col">公共交通</th>
-          <th scope="col" class="num">徒步往返 km</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
-
-  <!-- ===== 卡片（窄屏） ===== -->
-  <div class="cards" id="cards"></div>
-  <div class="empty" id="empty">没有符合这个条件的山峰，换个筛选项试试。</div>
-
-  <footer>
-    海拔取主峰常用公开数值，个别点位不同资料有小幅出入；票价为参考，以现场与官方当日公示为准。本表按 2026 年 12 月公开信息整理，出发前请复核预约、封路与防火通告。
-  </footer>
+* { box-sizing: border-box; }
+body { margin:0; background:#eae6dd; color:#1c1c1a;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1820px; margin:0 auto; padding:34px 26px 60px; }
+.paper { background:#fdfcf9; border:1px solid #ddd6c8; border-radius:6px;
+  box-shadow:0 2px 26px rgba(60,50,35,.10); padding:38px 34px 30px; }
+.eyebrow { font-size:12px; letter-spacing:.22em; color:#8a7a5e; }
+h1 { font-family:"Songti SC","Noto Serif CJK SC",serif; font-size:38px; font-weight:700;
+  margin:10px 0 6px; letter-spacing:.02em; color:#22301f; }
+.sub { font-size:14px; color:#5d5749; line-height:1.7; margin:0; }
+.rule { height:3px; background:linear-gradient(90deg,#22301f 0%,#3f5d45 38%,#c0392b 38%,#c0392b 46%,#ddd6c8 46%,#ddd6c8 100%); margin:18px 0 22px; }
+.stats { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px; }
+.chip { border:1px solid #ddd6c8; background:#fff; border-radius:4px; padding:9px 14px; min-width:124px; }
+.chip b { display:block; font-size:21px; color:#22301f; font-family:"Songti SC",serif; }
+.chip span { font-size:11.5px; color:#7d7361; letter-spacing:.04em; }
+.chip.red b { color:#c0392b; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; align-items:center; font-size:12px; color:#6a6252;
+  background:#f4f0e7; border-left:3px solid #c0392b; padding:10px 14px; margin-bottom:20px; }
+.legend .sw { font-weight:700; color:#c0392b; }
+.legend .sw2 { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 14px; }
+.fbtn { background:#fff; border:1px solid #cfc8b8; border-radius:6px; padding:7px 15px; font-size:13px;
+  color:#5d5749; cursor:pointer; letter-spacing:.02em; }
+.fbtn:hover { border-color:#8a8071; }
+.fbtn.active { background:#22301f; color:#f5f1e6; border-color:#22301f; }
+.fcount { font-size:12.5px; color:#7d7361; margin-left:6px; }
+.empty-row td { text-align:center; color:#8a8071; padding:28px 10px; font-size:13px; }
+.intro { font-size:13.5px; line-height:1.9; color:#3c3a33; margin:0 0 24px; padding:0; }
+.intro li { margin:0 0 7px 20px; }
+.intro li::marker { color:#c0392b; }
+.tw { overflow-x:auto; border:1px solid #ddd6c8; border-radius:4px; background:#fff; }
+table { border-collapse:collapse; width:100%; min-width:1600px; font-size:12px; }
+thead th { background:#22301f; color:#f5f1e6; font-weight:600; font-size:11px;
+  letter-spacing:.04em; padding:10px 7px; text-align:left; white-space:nowrap; border-bottom:1px solid #22301f; }
+tbody td { padding:10px 7px; border-bottom:1px solid #ece6da; vertical-align:top; line-height:1.6; color:#2e2c27; }
+tbody tr:nth-child(even) td { background:#faf8f2; }
+tbody tr:hover td { background:#f3efe2; }
+td.nm { min-width:138px; }
+td.nm .n { font-weight:700; font-size:14px; color:#22301f; display:block; letter-spacing:.02em; }
+td.nm .r { font-size:10.5px; color:#8a8071; letter-spacing:.04em; }
+td.nm .a { font-size:10.5px; color:#8a7a5e; display:block; margin-top:2px; }
+td.alt { min-width:96px; }
+td.alt .v { font-family:"Songti SC",serif; font-size:18px; font-weight:700; color:#22301f; }
+td.alt .v small { font-size:10.5px; font-weight:400; color:#8a8071; margin-left:1px; }
+.bar { height:4px; background:#e8e2d3; border-radius:2px; margin-top:5px; overflow:hidden; }
+.bar i { display:block; height:4px; background:linear-gradient(90deg,#5d7d63,#22301f); border-radius:2px; }
+td.dist { min-width:100px; }
+td.dist.near .km { color:#c0392b; font-weight:800; font-size:15px; }
+td.dist.far .km { color:#33312b; font-weight:700; font-size:13.5px; }
+td.dist .km small { font-size:10.5px; font-weight:400; margin-left:1px; }
+td.dist .mn { display:block; font-size:10.5px; color:#8a8071; margin-top:2px; }
+.badge { display:inline-block; margin-top:4px; font-size:9.5px; padding:1px 5px; border-radius:2px;
+  background:#c0392b; color:#fff; letter-spacing:.06em; }
+.badge.d { background:#e9e3d3; color:#6a6252; }
+td.sc { min-width:150px; }
+td.szn { min-width:106px; color:#4a463c; }
+td.pk { min-width:110px; }
+.pill { display:inline-block; font-size:10px; padding:1px 6px; border-radius:9px; margin-bottom:3px; letter-spacing:.04em; }
+.p-loose { background:#e3efe4; color:#2c6b3f; }
+.p-mid { background:#f5eed6; color:#8a6d1f; }
+.p-tight { background:#fbe6cf; color:#a4561a; }
+.p-full { background:#f9dcd8; color:#a5281d; }
+td.money { min-width:104px; }
+td.tk { min-width:118px; }
+td.op { min-width:120px; }
+td.sh { min-width:112px; }
+td.tr { min-width:118px; }
+td.th { min-width:112px; }
+td.rm { min-width:150px; font-size:10.5px; color:#7d7361; }
+.t-ok { color:#2c6b3f; font-weight:600; }
+.t-no { color:#a5281d; font-weight:600; }
+.t-mid { color:#8a6d1f; font-weight:600; }
+td.hk { min-width:112px; }
+td.hk .v { font-weight:700; font-size:13.5px; color:#22301f; }
+td.hk .v.warn { color:#a5281d; }
+td.hk .note { font-size:10.5px; color:#7d7361; display:block; margin-top:2px; }
+.note2027 { display:block; margin-top:4px; font-size:10px; color:#8a7a5e; font-style:italic; }
+.rec { margin:30px 0 0; border:1px solid #c0392b; border-left:6px solid #c0392b; background:#fff;
+  padding:18px 22px; border-radius:3px; }
+.rec .h { font-size:11px; letter-spacing:.2em; color:#c0392b; margin-bottom:7px; }
+.rec p { margin:0; font-family:"Songti SC",serif; font-size:18px; line-height:1.75; color:#22301f; }
+.notes { margin:26px 0 0; font-size:12px; color:#6a6252; line-height:1.85; }
+.notes h3 { font-size:12px; letter-spacing:.18em; color:#22301f; margin:0 0 8px; }
+.notes li { margin:0 0 5px 16px; }
+.appendix { margin:30px 0 0; }
+.appendix h3 { font-size:12px; letter-spacing:.18em; color:#22301f; margin:0 0 10px; border-bottom:1px solid #ddd6c8; padding-bottom:6px; }
+details { margin:0 0 6px; font-size:12px; }
+summary { cursor:pointer; color:#3f5d45; font-weight:600; padding:5px 0; }
+details ul { margin:4px 0 8px 18px; padding:0; }
+details li { color:#5d5749; margin:0 0 3px; }
+details a { color:#3f5d45; text-decoration:none; border-bottom:1px dotted #a9a08c; word-break:break-all; }
+.gapbox { margin:26px 0 0; border:1px dashed #b9ae95; background:#faf8f2; padding:16px 20px; border-radius:3px; font-size:12px; color:#4a463c; line-height:1.85; }
+.gapbox h3 { font-size:12px; letter-spacing:.18em; color:#22301f; margin:0 0 8px; }
+.foot { margin-top:26px; font-size:11px; color:#9a9078; letter-spacing:.04em; border-top:1px solid #ece6da; padding-top:12px; display:flex; justify-content:space-between; }
+</style></head>
+<body><div class="wrap"><div class="paper">
+<div class="eyebrow">ZHEJIANG · 2027 NEW YEAR'S DAY · 01.01—01.03 · V3 EDITION</div>
+<h1>浙江省内爬山清单 · v3</h1>
+<p class="sub">按主峰海拔从高到低排列 · 距离起点：杭州地铁 6 号线「美院象山」站（西湖区转塘）· 口径为驾车实际里程<br>
+共 <b>48</b> 座：v2 基线 36 座 + 本轮点名补入 5 座 + 二次遗漏排查并入 7 座；其中 <b style="color:#c0392b">13 座在 100km 内</b>、24 座大门票免费 · 数据核对日期 2026-12-30</p>
+<div class="rule"></div>
+<div class="stats">
+<div class="chip"><b>48</b><span>收录山峰（去重后）</span></div>
+<div class="chip red"><b>13</b><span>100km 内 / 可当日往返</span></div>
+<div class="chip"><b>1929.0<small style="font-size:13px">m</small></b><span>最高 · 黄茅尖（龙泉山）</span></div>
+<div class="chip"><b>24</b><span>大门票免费</span></div>
+<div class="chip"><b>3</b><span>2027 元旦禁登 / 封闭</span></div>
 </div>
-
+<ul class="intro"><li>本轮共 48 座：沿用 v2 基线 36 座，点名补入桐杭岗（安吉）、东天目·大仙顶（临安）、观音尖（桐庐）、扑船山（嵊州）、窑头山（余杭）5 座；二次遗漏排查并入西白山（嵊州）、白菊花尖（常山）、大盘尖（金华北山）、披云山（龙泉）、白马山（遂昌）、敕木山（景宁）、桃源尖（遂昌）7 座；同山异名已并成一行，东天目大仙顶与西天目仙人顶为两座不同山峰。</li><li>100km 内共 13 座（表中红字，按距离排序）：如意尖 8.5、北高峰 15.0、午潮山 16.0、杏梅尖 46.3、超山 50.8、径山 59.4、鸬鸟山 63.4、观音尖 66.5、大仙顶 73.0、窑头山 73.0、莫干山 74.6、香炉峰 82.2、西天目 85.2；其余 35 座 ≥100km 为灰字，当日往返偏紧。</li><li>元旦实际去不了或大打折扣的保留项：清凉峰（核心区禁攀）、大盘山（核心区禁登）、东白山（2026-12-18 起冰冻封闭约三个月，元旦大概率仍关）、江郎山（郎峰 12-21 起结冰关闭，12-31 18:00—1-1 12:00 登高活动管控）、百山祖（保护站以上封闭不可登顶）；新纳入的野线（桐杭岗、观音尖、窑头山、大仙顶主峰段等）寒潮冰冻期可能临时封路劝返，出发前务必查属地公告。</li><li>口径沿用 v2 已统一项：莫干山 719.0m/74.6km、东白山 1194.6m、括苍山 1382.6m、大明山大门票免费（景交 25 元必购）；新入山峰的海拔口径差异（大仙顶 1479/1468/1488.3、大盘尖 1312/标牌 1314、桐杭岗 1506/轨迹 1503）已在备注列逐条注明。</li><li>排查并入的 7 座均满足「成熟步道 + 可合法登顶 + 非保护区禁入」三条；其余候选的排除理由见文末「覆盖性与未收录说明」。</li></ul>
+<div class="legend">
+<span><span class="sw">红色数字</span> ＝ 距美院象山站 &lt; 100km，元旦三天可当天来回</span>
+<span><span class="sw2" style="background:#2c6b3f"></span>停车宽松</span>
+<span><span class="sw2" style="background:#8a6d1f"></span>一般</span>
+<span><span class="sw2" style="background:#a4561a"></span>较紧张</span>
+<span><span class="sw2" style="background:#a5281d"></span>极紧张</span>
+</div>
+<div class="filters" id="filters">
+<button class="fbtn active" data-f="all">全部</button>
+<button class="fbtn" data-f="near">100 km 以内</button>
+<button class="fbtn" data-f="free">无大门票</button>
+<button class="fbtn" data-f="shuttle">有接驳车</button>
+<button class="fbtn" data-f="bus">公交可近</button>
+<span class="fcount" id="fcount"></span>
+</div>
+<div class="tw"><table>
+<thead><tr>
+<th style="width:30px">#</th><th>山峰 / 所在地</th><th>海拔</th><th>距象山站</th>
+<th>景色特点</th><th>全年最佳时段</th><th>停车参考</th><th>停车费</th>
+<th>门票</th><th>开放（2027元旦）</th><th>接驳车</th><th>公共交通</th>
+<th>登山口</th><th>最短徒步往返</th><th>备注</th>
+</tr></thead>
+<tbody><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">1</td>
+<td class="nm"><span class="n">黄茅尖（龙泉山）</span><span class="r">丽水·龙泉市</span><span class="a">别名：凤阳山</span></td>
+<td class="alt"><span class="v">1929.0<small>m</small></span><div class="bar"><i style="width:100%"></i></div></td>
+<td class="dist far"><span class="km">388.1<small>km</small></span><span class="mn">驾车约 274 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">20万亩原始森林环抱，有高原湖泊龙泉湖、高山草甸、绝壁奇松、龙泉大峡谷飞瀑，山顶立“江浙第一高峰”石碑，可观云海日出与冬季雾凇。</td>
+<td class="szn">5—10月避暑观云海最佳；元旦山顶气温0℃上下，偶有雾凇，可看云海日出，需备防寒防滑装备。</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>景区配有正规停车场，车位较充足；元旦节假日上午到园后易紧张，建议早到</td>
+<td class="money">小车约20元/次（汽车之家自驾游记口径）；元旦是否加价待现场确认</td>
+<td class="tk">大门票+索道往返+景交套票：工作日缆车站入口168元、炉岙入口140元；周五及法定节假日缆车站入口198元、炉岙入口160元（以现场公示为准）；除缆车站入口外可自驾至绿野山庄/际凤线徒步口，索道景交非对所有路线强制</td>
+<td class="op">正常开放，8:30—17:00；雨雪冰冻天气可能临时管控劝返，索道是否年度检修以现场公告为准<span class="note2027">元旦正常开放；山顶低温或有雾凇，雨雪冰冻时临时管控劝返</span></td>
+<td class="sh">有：景区景交车与龙泉山索道（套票内含），索道上站接黄茅尖步道口；无镇区→登山口长途换乘</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→杭州东→丽水站火车→丽水-龙泉城际巴士→龙泉山景区线至缆车站，末段需换乘或打车</td>
+<td class="th">龙泉山旅游区缆车站（粗坑）/半山步道口</td>
+<td class="hk"><span class="v">5.0 km</span><span class="note">索道/景交到半山步道口→黄茅尖石碑原路往返，爬升约400m，2—3小时；瓯江源环线另计约14km</span></td>
+<td class="rm">表记404km偏高；实测游客中心388.1、缆车站382.4、炉岙入口393.6（入口不同）。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">2</td>
+<td class="nm"><span class="n">百山祖</span><span class="r">丽水·庆元县</span></td>
+<td class="alt"><span class="v">1856.7<small>m</small></span><div class="bar"><i style="width:96%"></i></div></td>
+<td class="dist far"><span class="km">461.6<small>km</small></span><span class="mn">驾车约 333 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">百瀑峡溪谷串起多级瀑布与原始林，可见世界仅存3株的百山祖冷杉，配庆元风格廊桥与自然博物馆，负氧离子高，是洗肺休闲路线。</td>
+<td class="szn">春夏秋瀑布林相最佳；元旦寒冷潮湿，瀑布多结冰，仅开放车根村至保护站游步道，登顶看日出已不可行。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区入口有停车场，车位中等；游客总量不大，元旦一般不爆满，恶劣天气可能限流</td>
+<td class="money">按庆元县机动车停放服务收费标准执行（庆发改价〔2015〕13号），具体金额待现场确认</td>
+<td class="tk">大门票65元/人次；景区配套交通（电瓶车/景交车）10元/人次，自愿购买；无索道</td>
+<td class="op">淡季（11月1日—次年4月30日）8:30—16:30；保护站至山顶范围已封闭，不可登顶；恶劣天气视情况闭园<span class="note2027">元旦开放；山顶封闭不可登顶，恶劣天气视情况闭园，山路湿滑需防滑</span></td>
+<td class="sh">有：景区电瓶车（景交车）游客中心↔清风廊/保护站，10元/人次，自愿乘坐；无镇区→登山口换乘班车</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：火车至丽水→庆元客运站城际巴士→庆元203-2路至百山祖游客中心站，班次少、耗时长</td>
+<td class="th">百山祖景区游客中心（车根村林学路66号）</td>
+<td class="hk"><span class="v">6.0 km</span><span class="note">游客中心↔清风廊（保护站约1450m）栈道往返，爬升约400m，2—3h；保护站以上封闭不可登顶</span></td>
+<td class="rm">表记1857为四舍五入，官方1856.7。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">3</td>
+<td class="nm"><span class="n">清凉峰</span><span class="r">杭州·临安区</span></td>
+<td class="alt"><span class="v">1787.4<small>m</small></span><div class="bar"><i style="width:92%"></i></div></td>
+<td class="dist far"><span class="km">138.4<small>km</small></span><span class="mn">驾车约 108 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">浙皖交界中山原始森林，山脊怪石、云海与高山草甸；峡谷飞瀑植被茂密，保护区内有华南梅花鹿等珍稀物种</td>
+<td class="szn">春秋两季最佳，山顶常遇云海；冬季多雾凇雪景，仅可在十门峡峡谷赏冰瀑，主峰不可进入</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>十门峡景区配套停车场，元旦雾凇季游客增多，建议上午早到</td>
+<td class="money">待现场确认（依据：公开渠道未披露该景区停车收费标准）</td>
+<td class="tk">十门峡龙门景区成人票约68元；龙门+剑门套票约105元；主峰核心区免票亦不可攀登</td>
+<td class="op">主峰及保护区核心区、缓冲区禁止攀登（2025-11-03保护区管理局告知书）；仅十门峡划定合法生态旅游路线开放<span class="note2027">元旦十门峡正常开放；山顶保护区不对外开放，雨雪天山路结冰，雾凇视冷空气而定</span></td>
+<td class="sh">待现场确认（依据：未检索到景区观光车或镇区至登山口换乘的公开信息）</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁16号线至临安公交西站，转颊口专线、浙西天路文旅专线，终点步行1.6km</td>
+<td class="th">十门峡景区龙门游客接待中心（保护区合法游览片区）</td>
+<td class="hk"><span class="v">4.0 km</span><span class="note">仅十门峡龙门峡谷步道休闲往返约2小时，主峰禁止攀登不可登顶（依据：携程游记）</span></td>
+<td class="rm">表记1787为四舍五入，官方1787.4。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">4</td>
+<td class="nm"><span class="n">九龙山（遂昌）</span><span class="r">丽水·遂昌县</span></td>
+<td class="alt"><span class="v">1724.0<small>m</small></span><div class="bar"><i style="width:89%"></i></div></td>
+<td class="dist far"><span class="km">296.8<small>km</small></span><span class="mn">驾车约 232 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">九脊六沟连绵起伏，保存华东少见的中亚热带原生森林，奇峰异石、溪涧潺潺，是黑麂、黄腹角雉等珍稀动物栖息地，入口科教馆藏动植物标本。</td>
+<td class="szn">夏季比城区低10—15℃，避暑观鸟最佳；冬季阴冷湿滑，林相普通，徒步强度偏大，元旦适合性一般。</td>
+<td class="pk"><span class="pill p-loose">宽松</span><br>保护区入口有停车场地，官方未公布车位规模；游客稀少，平日宽松，元旦是否紧张待现场确认</td>
+<td class="money">待现场确认（依据：保护区官方与林业局渠道均未公布停车收费标准）</td>
+<td class="tk">免费；需通过“九龙山下”微信公众号预约；无索道、无内部小景点门票</td>
+<td class="op">全年对外开放，按指定徒步路线游览；保护区核心区禁止擅入，主峰1724m登顶步道是否开放待现场确认<span class="note2027">元旦开放但须预约；冬季阴冷路滑，核心区禁止擅入，临时管控待现场确认</span></td>
+<td class="sh">无：无景区接驳车，保护区入口即徒步起点；无镇区→登山口换乘</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：火车至衢州站后无公交直达，余约112.6km需自驾或打车接驳，公共交通难抵达</td>
+<td class="th">九龙山保护区入口（黄沙腰村黄坛淤1号）</td>
+<td class="hk"><span class="v">8.0 km</span><span class="note">入口沿指定步道往返，官方建议游玩4—5h；主峰里程与开放情况待现场确认，勿走偏僻小道</span></td>
+<td class="rm">保护区登记开放、需公众号预约；主峰登顶步道是否开放以保护区当日公告为准。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">5</td>
+<td class="nm"><span class="n">披云山</span><span class="r">丽水·龙泉市</span><span class="a">别名：天师山</span></td>
+<td class="alt"><span class="v">1680.0<small>m</small></span><div class="bar"><i style="width:87%"></i></div></td>
+<td class="dist far"><span class="km">330.0<small>km</small></span><span class="mn">驾车约 267 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">奇峰怪石、猴头杜鹃林与高山草甸，披云峰、圣泉峰双胞峰对峙；山顶可俯瞰三省群山，冬日雾凇冰挂为特色景观。</td>
+<td class="szn">4—5月杜鹃与夏季避暑；元旦前后1400m以上易现雾凇，晨可观云海日出，山顶低温需厚装备。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区配生态停车场，位于约1400m山腰；元旦赏雪自驾上山弯多，建议早到</td>
+<td class="money">停车费待现场确认（依据：披云山景区公开信息；不收大门票）</td>
+<td class="tk">免费</td>
+<td class="op">开放；游步道环线一期提升/新建在建，个别路段以现场指引为准；防火期禁野外用火<span class="note2027">元旦可去；雾凇概率高，雨雪冰冻或临时管控，山路弯多减速慢行</span></td>
+<td class="sh">无：车可自驾至山腰生态停车场，剩余约1km多步游步道登顶</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州站→D5491至龙泉市站，再打车接驳约56km；无直达公交，建议自驾</td>
+<td class="th">龙泉宝溪乡高山村披云山景区生态停车场（约海拔1400m）</td>
+<td class="hk"><span class="v">3.0 km</span><span class="note">停车场→披云古道→披云山顶峰往返，累计爬升约280m，1.5—2小时；另有环线步道在建</span></td>
+<td class="rm">部分游记记峰顶1693m，官方口径1680m；游步道一期基建2025年底启动，部分环线仍完善中。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">6</td>
+<td class="nm"><span class="n">白马山</span><span class="r">丽水·遂昌县</span></td>
+<td class="alt"><span class="v">1621.4<small>m</small></span><div class="bar"><i style="width:84%"></i></div></td>
+<td class="dist far"><span class="km">245.3<small>km</small></span><span class="mn">驾车约 193 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">千米以上高山台地，原始森林环抱，云雾缭绕；古道连防火道，沿途松杉怪石、瞭望台与废弃电视台遗址，山顶可观日出云海。</td>
+<td class="szn">夏季避暑与秋季彩林；元旦可赏高山雪景雾凇，山区最低温可至零下十几度，林道结冰注意防滑。</td>
+<td class="pk"><span class="pill p-loose">宽松</span><br>白马山庄/林场周边可停车；高山冬季雪后路滑，停车位待现场确认</td>
+<td class="money">停车费待现场确认（依据：白马山景区免费开放公示）</td>
+<td class="tk">免费开放，全年</td>
+<td class="op">全年开放；降雪冰冻天气关注景区开放与路况，不进入未开放区域<span class="note2027">元旦开放；山顶严寒备防寒防滑装备，防火期禁明火，雪天听从现场引导</span></td>
+<td class="sh">无：无景区景交，登山口即在白马山庄</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州东→火车至丽水站/遂昌客运中心大巴，再打车接驳约33—35km；无直达景区公交，建议自驾</td>
+<td class="th">遂昌白马山林场白马山庄（海拔约1240m）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">白马山庄→白马山古道→防火道→山顶1621m环线往返，累计爬升约600m，3.5—4小时；石铺台阶为主</span></td>
+<td class="rm">属遂昌国家森林公园白马山片区，与九龙山国家级自然保护区分立，不在保护区核心区。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">7</td>
+<td class="nm"><span class="n">乌岩岭·白云尖</span><span class="r">温州·泰顺县</span><span class="a">别名：白云尖</span></td>
+<td class="alt"><span class="v">1611.3<small>m</small></span><div class="bar"><i style="width:83%"></i></div></td>
+<td class="dist far"><span class="km">366.1<small>km</small></span><span class="mn">驾车约 268 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">飞云江源头峡谷串联横瀑、猴王潭、豹跳峡、彩虹瀑等潭瀑，原生阔叶林茂密；经白云岙山脊防火道直上白云尖，山顶设瞭望台与“温州第一高峰”石碑。</td>
+<td class="szn">5—6月杜鹃、夏季避暑清凉最佳；冬季山脊风大、防火道易结冰，须评估体力并确保下午4点前出山。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区停车场约200车位，游客不多，平日宽松；元旦节假日上午后车位趋紧，门口即检票口</td>
+<td class="money">平台参考10元/次（同程预订须知）；另有游客反馈免费，以现场公示为准，元旦是否加价待确认</td>
+<td class="tk">大门票50元/人；无索道、无内部小景点门票；2026年即日起至2027年1月31日有姓氏/生肖免票优惠活动</td>
+<td class="op">开放，7:30—16:30（16:00停止入园），建议电话预约0577-67581040；雨雪冰冻天气可能闭园，冬季须尽早出山<span class="note2027">元旦开放需电话预约；冬季16:00前须出山，雨雪冰冻可能闭园</span></td>
+<td class="sh">无：无景区观光车，景区入口即登山步道起点；无镇区→登山口换乘</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：火车至温州北/苍南后转泰顺班线，末段约12.4km须步行，公共交通基本无法抵达</td>
+<td class="th">乌岩岭景区入口（泰顺县司前方向盘山公路终点）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">景区入口→白云人家→白云岙→白云尖往返，累计爬升约630m，5—6小时，强度较大</span></td>
+<td class="rm">温州第一高峰；登顶为高强度山脊防火道，冬季结冰风险高，16:00 前须出山。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">8</td>
+<td class="nm"><span class="n">龙王山（黄浦江源）</span><span class="r">湖州·安吉县</span></td>
+<td class="alt"><span class="v">1587.4<small>m</small></span><div class="bar"><i style="width:82%"></i></div></td>
+<td class="dist far"><span class="km">142.9<small>km</small></span><span class="mn">驾车约 116 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">原始森林、峰岩涧溪与碧潭叠瀑，黄浦江正源所在；山脊开阔，山顶可赏云海雾凇，山野野趣浓郁</td>
+<td class="szn">5—10月避暑赏溪最佳；12月—次年1月山顶雾凇雪景为佳，背阴坡面易结冰</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>景区停车场车位尚可，冬季赏雪周末上午九十点高峰易拥堵，周边村民家亦可停车</td>
+<td class="money">小车20元/天（2026年5月户外游记）；元旦是否加价待现场确认</td>
+<td class="tk">大门票成人58元（去哪儿自营）；无索道；无内部小景点门票</td>
+<td class="op">开放；未见大范围封山公告，高海拔背阴坡积雪结冰，小环线冰冻时可能临时封路<span class="note2027">元旦可登山赏雪；山路结冰需防滑装备，节假日堵车严重，建议7:30前出发</span></td>
+<td class="sh">无景区观光车；章村镇/长潭村至登山口需自驾或包车接驳（待现场确认）</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：高铁至安吉站后仍需驾车接驳约64.6km，无直达景区公交</td>
+<td class="th">黄浦江源龙王山景区停车场（安吉县章村镇大溪庙/长潭村）</td>
+<td class="hk"><span class="v">13.0 km</span><span class="note">大溪庙起点环线全程约13km，累计爬升约1200m，正常5—7小时；另有临安大地之野起点环线约8km</span></td>
+<td class="rm">门票：大溪庙景区线约56—60元（去哪儿渠道价58），临安大地之野徒步入口免费。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">9</td>
+<td class="nm"><span class="n">牛头山（武义）</span><span class="r">金华·武义县</span></td>
+<td class="alt"><span class="v">1560.2<small>m</small></span><div class="bar"><i style="width:80%"></i></div></td>
+<td class="dist far"><span class="km">242.0<small>km</small></span><span class="mn">驾车约 197 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">峡谷溪流与原始松杉林氧吧，配玻璃栈道、高空玻璃平台与奇峰，人称“江南九寨沟”</td>
+<td class="szn">4–6月、9–11月最佳，夏季避暑；元旦水量偏小、部分户外项目视天气关停</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>牛角大门内有停车场，私家车可开到检票处，节假日车位偏紧；元旦不涨价</td>
+<td class="money">小车10元/次（驴友口径，以现场公示为准）</td>
+<td class="tk">大门票100元/人（含玻璃栈道、高空玻璃平台）；儿童票50元；景交车约20元/人、索道上行95/下行55元（平台口径；官方2024批复为缆车128/98，均以购票页为准）</td>
+<td class="op">开放；冬令约08:00–17:00（16:00停止入园，具体以景区当日公告为准）；雨雪冰冻时部分栈道/索道可能临时关停<span class="note2027">元旦正常开放，冬令08:00–17:00；山顶湿冷，雨雪天栈道结冰，出发前电话0579-87818888确认</span></td>
+<td class="sh">有：景区景交车约20元/人，大门至检票处及半山站点</td>
+<td class="tr"><span class="t-no">不可</span><br>不便；杭州东高铁至武义/丽水方向，再转班车至柳城后打车约30km上山，建议自驾</td>
+<td class="th">牛头山国家森林公园游客中心（牛角大门，西联乡上田村）</td>
+<td class="hk"><span class="v">7.8 km</span><span class="note">游客中心→步虚门→峡谷栈道→玻璃平台→山顶观景台原路往返，累计爬升约363m，约3小时；可索道上/下行</span></td>
+<td class="rm">表格记海拔1560m，官方/金华文旅口径主峰1560.2m；表格记242km，与实测242.0km一致；门票表格写“约100元含玻璃栈道/平台”，与现行购票页100元一致；索道价格官方2024批复（上128/下98）与2026平台（上95/下55）有差异，已并列标注；徒步7.8km/爬升363m来自景区步道实测游记，可信度中等；来源：牛头山官网 wyniutoushan.com、去哪儿票页、金华市文广旅游局。；景交20元、索道95/55元与冬令时段未在官网公示，属平台口径，出行前以购票页/景区电话核实</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">10</td>
+<td class="nm"><span class="n">太子尖</span><span class="r">杭州·临安区</span></td>
+<td class="alt"><span class="v">1557.0<small>m</small></span><div class="bar"><i style="width:80%"></i></div></td>
+<td class="dist far"><span class="km">151.0<small>km</small></span><span class="mn">驾车约 138 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">高山山脊公路观景台，日出云海雾凇热门点位，冬季雪线徒步视野开阔，与百丈岭山脊相连</td>
+<td class="szn">11月—次年3月为云海雾凇黄金期，元旦前后需盯寒潮与结冰；夏季多暴雨</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>驿站小型停车场，节假日及观日出清晨车位较紧张；华浪线弯多路窄，注意会车</td>
+<td class="money">免费（驿站配套停车，以现场为准）</td>
+<td class="tk">实名预约制，卫生费10元/人次（1.4m以下儿童免预约）；无大门票</td>
+<td class="op">开放但限流：“游临安”小程序实名预约+身份证核验，每日限流2000人；冬季开放约03:00–18:00，特殊天象可延长；雨雪冰冻天气暂停预约与游览，以官方平台当日公告为准<span class="note2027">元旦须先在“游临安”小程序预约并缴10元卫生费；寒潮冰冻日可能暂停预约游览（2026-12-19曾因雨雪冰冻暂停），上山备冰爪、严禁携带火种</span></td>
+<td class="sh">无，需自驾或包车至太子尖驿站，华浪线山区公路无景区接驳</td>
+<td class="tr"><span class="t-no">不可</span><br>不可；杭州地铁16号线至临安九州街，转颊口专线/浙西天路文旅专线至浪广村，再步行约10.5km上山，耗时7h+，建议自驾</td>
+<td class="th">太子尖驿站（华浪线高山公路，海拔约1300m）</td>
+<td class="hk"><span class="v">2.4 km</span><span class="note">驿站→山脊观景台原路往返，单程约1.2km，累计爬升约250m，单程30–40分钟；环线穿越线全程约3.55km</span></td>
+<td class="rm">表格记海拔1557m；另有潮新闻/腾讯网口径1558m，此处采用表格及多数路书1557.0m；表格记152km，实测151.0km，差异1.0km，在3km以内，路线一致；2026-01-09起实行预约+10元卫生费、限流2000人，已核实；2026-12-19曾因雨雪冰冻暂停预约游览，元旦前需再查“游临安”公告；徒步2.4km/爬升250m来自杭州日报及潮新闻路书。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">11</td>
+<td class="nm"><span class="n">磨心尖</span><span class="r">杭州·淳安县</span></td>
+<td class="alt"><span class="v">1523.0<small>m</small></span><div class="bar"><i style="width:78%"></i></div></td>
+<td class="dist far"><span class="km">205.0<small>km</small></span><span class="mn">驾车约 149 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">千里岗花岗岩峰峦，溯溪峡谷、乱石岗山脊与高山松林；山顶远眺淳安常山开化交界群山，杜鹃花期5—6月</td>
+<td class="szn">春秋两季（4—5月、10—11月）；夏季溯溪清凉，冬季野路结冰湿滑，不建议冬季前往</td>
+<td class="pk"><span class="pill p-loose">宽松</span><br>村口及步道入口可停车，非景区无正规停车场，车位宽松</td>
+<td class="money">免费（村口路边停车，依据：8264游记；是否另收停车费待现场确认）</td>
+<td class="tk">免费（未列入收费景区，野路登山）</td>
+<td class="op">非景区开放式野路，无封闭管理与票务；溯溪段与乱石岗路况野、苔藓湿滑，风险自担<span class="note2027">元旦野路无管理无照明，冬季结冰塌方风险高，不建议前往；登山需户外经验与路标轨迹</span></td>
+<td class="sh">无接驳车；山下镇区至登山口仅自驾或包车</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：仅千岛湖客运西站有下午一班乡村公交506/532A至官川曲源头，市区无直达</td>
+<td class="th">淳安县枫树岭镇官川村曲源头（曲源头公厕旁登山口）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">曲源头→曲源沟约3km→岔口爬升近600m、不到2km登顶，原路往返约10km，上下6—8小时</span></td>
+<td class="rm">淳安最高峰，未开发野路；停车费、接驳无公开标准，风险自担。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">12</td>
+<td class="nm"><span class="n">敕木山</span><span class="r">丽水·景宁畲族自治县</span></td>
+<td class="alt"><span class="v">1519.0<small>m</small></span><div class="bar"><i style="width:78%"></i></div></td>
+<td class="dist far"><span class="km">350.3<small>km</small></span><span class="mn">驾车约 253 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">草鱼塘国家森林公园林海幽深，山顶瞭望亭与转播站并立；“华东最美防火道”山脊线开阔，可远眺畲乡群山，冬季雾凇云海。</td>
+<td class="szn">春秋徒步与12月—次年2月雾凇雪景；元旦清晨6—10点雾凇冰晶较盛，山脊风大，需备防寒。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>汤夫人庙/敕木山村停车场车位有限；上山乡道弯多，元旦建议早到</td>
+<td class="money">停车费待现场确认（依据：草鱼塘森林公园免费开放）</td>
+<td class="tk">免费</td>
+<td class="op">开放；防火道部分区段为未开发区域，勿独自深入；防火期禁野外用火<span class="note2027">元旦可去；雾凇观赏期，雨雪冰冻路段防滑，防火期禁明火</span></td>
+<td class="sh">无：无景区景交，停车场即登山口</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州东→火车至丽水站→大巴到景宁县城，景宁12路至敕木山村后末段步行约15km；建议自驾</td>
+<td class="th">景宁敕木山汤夫人庙停车场（石阶步道口）</td>
+<td class="hk"><span class="v">2.5 km</span><span class="note">汤夫人庙停车场→石阶步道→敕木山主峰往返，累计爬升约300m，约1.5小时；草鱼塘大环线约12km另计</span></td>
+<td class="rm">轻松线石阶步道25分钟登顶；挑战线草鱼塘防火道大环线约12km，累计升降约890m—1137m。</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">13</td>
+<td class="nm"><span class="n">西天目山·仙人顶</span><span class="r">杭州·临安区</span><span class="a">别名：天目山仙人顶</span></td>
+<td class="alt"><span class="v">1506.0<small>m</small></span><div class="bar"><i style="width:78%"></i></div></td>
+<td class="dist near"><span class="km">85.2<small>km</small></span><span class="mn">驾车约 68 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">千年柳杉古木群落、禅源寺红墙古建，溪涧飞瀑与高山林涛；仙人顶为保护区最高峰，山顶可见断石奇观</td>
+<td class="szn">春秋两季古木彩叶最佳，11月秋色集中；冬季仙人顶多雾凇雪景，林区负氧离子高</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>游客中心停车场，节假日客流适中，旺季上午可能排队</td>
+<td class="money">小车约10元/天（2026年11月潮新闻）；元旦是否加价待现场确认</td>
+<td class="tk">大门票提前网购约110元、当天136元；景交车单程20元、往返约40元；无索道</td>
+<td class="op">开放；冬令时08:30—16:00，13:00停止步行入园、14:00景交上山；雨雪天保护区可能临时管控<span class="note2027">元旦正常开放；山顶0℃以下有雾凇，步道结冰需防滑，出行前查“天目山”公众号公告</span></td>
+<td class="sh">有：景区景交车游客中心（禅源寺）↔开山老殿，单程20元、往返40元</td>
+<td class="tr"><span class="t-ok">可</span><br>可：331路→昌化专线→交口专线→2819路至天目山景区站，换乘3次约2小时55分</td>
+<td class="th">天目山自然保护区游客中心停车场（禅源寺）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">禅源寺→大树王→开山老殿→仙人顶环线约10km，累计爬升约600m，4—5小时；景交可上至开山老殿</span></td>
+<td class="rm">即飞书表“天目山（仙人顶）”，同一座山已合并为一行。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">14</td>
+<td class="nm"><span class="n">桐杭岗</span><span class="r">湖州·安吉县</span><span class="a">别名：桐坑岗</span></td>
+<td class="alt"><span class="v">1506.0<small>m</small></span><div class="bar"><i style="width:78%"></i></div></td>
+<td class="dist far"><span class="km">110.9<small>km</small></span><span class="mn">驾车约 115 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">天目山脉中山山脊线，开阔防火道串联松树林与灌草坡；冬季雪后松针挂冰形成绵延雾凇冰森林，山顶双松与信号塔为标志，可远眺连绵群山、看云海日出。</td>
+<td class="szn">12月—次年2月雪后初晴赏雾凇云海最佳，春秋山脊徒步皆宜；元旦前后寒潮后雾凇概率高，风大低温需防风防冻。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>云起山庄附近路边及山庄空地可停车，车位有限；周末赏雪季上午易满，无正规景区停车场</td>
+<td class="money">待现场确认（依据：公开攻略仅记山庄/路边停车，未列收费标准）</td>
+<td class="tk">免费（户外野线，无景区大门票）</td>
+<td class="op">天目山国家级自然保护区范围内野线：北线云起山庄环线可走，南线泥岭哨卡近道已封闭；保护区内活动受管制，寒潮冰冻期可能临时交通管控，出发前查临安/安吉发布公告<span class="note2027">元旦开放；位于保护区范围，雨雪冰冻后防火道石阶易结冰，需防滑链与登山杖，山区临时管控以现场公告为准</span></td>
+<td class="sh">无景区接驳车；公共交通到安吉站后无公交通达登山口，需自驾或包车</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线转5号线至杭州站，乘火车至安吉站后仍需驾车接驳约63km/1h12min</td>
+<td class="th">安吉云起山庄（北线起；南线泥岭哨卡近道已封闭）</td>
+<td class="hk"><span class="v">12.0 km</span><span class="note">北线云起山庄上山环线约12km、累计爬升约1000m、5—6h；南线泥岭哨卡防火道小环线约6km、爬升约400m（近道已封闭）</span></td>
+<td class="rm">海拔媒体口径1506m，两步路轨迹记1503m，此处取1506.0；与现有清单“西天目山·仙人顶1506.0m”为不同山峰，勿合并。桐杭岗属天目山国家级自然保护区，非清凉峰保护区；目前无明确禁止攀登公告，但保护区边界内活动受管制。；公开游记有因保护区封闭需绕行而上的记录，非完全开放的常规野山，出行前建议向属地乡镇/保护区核实。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">15</td>
+<td class="nm"><span class="n">大洋山（缙云）</span><span class="r">丽水·缙云县</span></td>
+<td class="alt"><span class="v">1500.6<small>m</small></span><div class="bar"><i style="width:77%"></i></div></td>
+<td class="dist far"><span class="km">266.2<small>km</small></span><span class="mn">驾车约 229 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">山巅平坦开阔，立三角铁架与信号站，视野极佳；旁有大洋水库“浙南天池”湖山相映；小黄山山脊线连绵多座千米峰，高山松与奇峰错落。</td>
+<td class="szn">12月—次年2月寒潮转晴清晨最易见雾凇、日出、云海同框；春季高山杜鹃，夏季避暑，秋季山脊线徒步。</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>盘山公路山顶及山脚民宿/驿站配套停车场；假日或寒潮后客流集中，车位偏紧，局部路段可能临时交通管控</td>
+<td class="money">待现场确认（依据：政府攻略未公布停车收费，多为民宿/驿站配套车位）</td>
+<td class="tk">免费；大洋山森林公园及主峰区域免门票、无须预约；无索道、无观光车</td>
+<td class="op">全年全天开放；冬季背阴路段易结冰打滑，建议白天通行；假日或寒潮后当地可能实施临时交通引导或管控<span class="note2027">元旦全天开放免票；寒潮后清晨易见雾凇，背阴路段结冰、或有临时管控</span></td>
+<td class="sh">无固定班车：镇区→山顶无公共接驳，不自驾可联系民宿协助接驳，或包车、拼车上山</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：高铁至缙云西站，转大洋镇方向班车；镇区到山顶无固定班车，需民宿接驳或包车拼车</td>
+<td class="th">大洋山尖观景平台停车点（大洋镇盘山公路山顶）</td>
+<td class="hk"><span class="v">2.0 km</span><span class="note">山顶停车点→大洋山尖观景平台平缓步道往返；石亭古道登顶穿越线另计约14km，小黄山山脊线约10km</span></td>
+<td class="rm">括苍山脉最高峰；山顶可自驾直达，2km 徒步按停车点→观景台计。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="1" data-bus="0">
+<td class="c-idx">16</td>
+<td class="nm"><span class="n">大明山</span><span class="r">杭州·临安区</span></td>
+<td class="alt"><span class="v">1489.9<small>m</small></span><div class="bar"><i style="width:77%"></i></div></td>
+<td class="dist far"><span class="km">125.1<small>km</small></span><span class="mn">驾车约 87 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">花岗岩奇峰怪石、悬空栈道与高山大明湖，千亩草甸、万米岩洞与百丈飞瀑；冬季山脊雾凇冰凌，为江南高山雪场</td>
+<td class="szn">春夏云海、秋季红叶；12月底—3月上旬滑雪赏凇为佳，冷空气过境后1—2天易见雾凇</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>景区停车场约1000车位，滑雪季元旦客流大，上午易满，建议早到错峰</td>
+<td class="money">小车3元/小时、36元/天封顶；大车5元/小时、50元/天封顶；元旦是否加价待现场确认</td>
+<td class="tk">大门票免费；景交往返25元（必购）；索道单程80元、往返160元；旱滑道50元；滑雪票99元起（含雪具+门票+巴士）</td>
+<td class="op">开放；08:00—17:00（14:30停止入园）；滑雪场2026-12-23起运营；索道偶有半天检修，以当日公告为准<span class="note2027">元旦滑雪季客流大，需线上购票；山路结冰谨慎驾驶，雾凇需等冷空气过境，索道排队时间长</span></td>
+<td class="sh">有：景区巴士游客中心→登山口约10km，往返25元/人；索道另计</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：昌化专线→2914/2931路至横溪桥站，步行约600m，全程约4小时</td>
+<td class="th">浙江大明山地质公园游客中心（清凉峰镇白果村横溪桥158号）</td>
+<td class="hk"><span class="v">8.0 km</span><span class="note">龙门峡口→索桥→千亩草甸→明妃七峰→万米岩洞→大明湖环线约8km，徒步4—5小时，累计爬升约400m</span></td>
+<td class="rm">表曾记“门票+巴士约55元”；现行口径为大门票免费、景交25元必购、索道往返160元另计。</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">17</td>
+<td class="nm"><span class="n">东天目·大仙顶</span><span class="r">杭州·临安区</span><span class="a">别名：大仙峰、大仙顶</span></td>
+<td class="alt"><span class="v">1479.0<small>m</small></span><div class="bar"><i style="width:76%"></i></div></td>
+<td class="dist near"><span class="km">73.0<small>km</small></span><span class="mn">驾车约 84 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">景区层有昭明大禅院红墙古建、东瀑大峡谷与西瀑大峡谷叠瀑碧潭；主峰大仙顶沿山脊穿越箬竹灌木与泥土石路，俯瞰群山林涛，七尖山脊线视野开阔。</td>
+<td class="szn">春秋彩叶与夏季避暑为佳，冬季寒潮后山顶或有雾凇；元旦景区层可看冰瀑古寺，主峰野线风大、坡陡湿滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区东门小型停车场，车位不多；节假日游客适中，建议上午早到</td>
+<td class="money">小车约10—20元/天（携程点评记10元、户外游记记20元）；元旦是否加价待现场确认</td>
+<td class="tk">景区层：大门票网购约100元（原价110元，含/不含景交以购票页为准），景交约30元，缆车上行40元、下行30元；主峰大仙顶为野线，无门票、无景交送上山</td>
+<td class="op">景区层正常开放（冬令08:00—16:30，16:30停止入园）；主峰大仙顶不在景区常规游览线，属野登路线，景交不送主峰，山脊段坡陡并有“前方悬崖 行人止步”警示，雨雪冰冻天不建议登顶<span class="note2027">元旦景区层正常开放；主峰野线冬季易结冰，出发前查“天目山”公众号及临安发布管控公告，山体属省级自然保护区</span></td>
+<td class="sh">景区层有景交车（游客中心↔五里亭/六里亭一带，约30元）；主峰野线无接驳，需从古道牌坊自行上山</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：504路→地铁3号线→16号线→831路→2715B路至里村口，步行2.1km，约3h19min</td>
+<td class="th">东天目山景区东门停车场（东天目古道牌坊入口）</td>
+<td class="hk"><span class="v">13.0 km</span><span class="note">东天目古道牌坊→志公书苑→二仙峰→大仙顶环线约13km，累计爬升约1239m，约6h；过志公书苑后为泥石土路，二仙峰附近坡陡、部分需手脚并用</span></td>
+<td class="rm">必须分两层：①景区层（昭明寺、东西瀑大峡谷）对外开放售票；②主峰大仙顶为野登路线，不在常规游览线内。海拔1479m为户外轨迹口径，另有官方标注1468m、手机实测1488.3m说法，存在口径差异。与现有清单“西天目山·仙人顶（1506.0m）”是两座不同的山，严禁合并。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">18</td>
+<td class="nm"><span class="n">白石尖</span><span class="r">衢州·开化县</span></td>
+<td class="alt"><span class="v">1453.7<small>m</small></span><div class="bar"><i style="width:75%"></i></div></td>
+<td class="dist far"><span class="km">234.3<small>km</small></span><span class="mn">驾车约 165 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">千米以上千里岗山脊，奇松怪石、高山灌丛，冬季多雾凇，山顶立1453.7m标志碑，远望淳安、常山方向层峦叠嶂。</td>
+<td class="szn">5—10月山脊观云海最佳；元旦山顶零下、风大，山脊石路易结冰，需防滑鞋与防寒装备。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>林源村停车场（进山公路设升降杆，村内驻车），车位有限；元旦上山自驾弯多，建议早到</td>
+<td class="money">待现场确认（依据：村落公共停车，未见公示收费）</td>
+<td class="tk">免费（环浙步道山野线，无大门票）</td>
+<td class="op">沿环浙步道开放；冬季森林防火期内严禁野外用火，山脊断崖路段雨雪天勿强行穿越<span class="note2027">元旦可去但属高海拔野山；山顶低温结冰、有断崖，循成熟路条行走，勿擅入周边保护区，出发前查开化管制</span></td>
+<td class="sh">无：无景交，林源村至山顶步道/盘山公路需步行</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州东高铁至龙游/江山站，再打车接驳约80—110km至林源村；山下无公交，建议自驾</td>
+<td class="th">开化林山乡林源村停车场</td>
+<td class="hk"><span class="v">13.0 km</span><span class="note">林源村→盘山水泥路4.4km→台阶/山脊步道→白石尖山顶原路或山脊折返，累计爬升约600m，4—5小时；磨心尖—白石尖穿越线另计</span></td>
+<td class="rm">海拔1453.7m取开化县政府/环浙步道赛事公开口径；登顶走环浙步道山脊线，非景区，安全性自负；与已收录磨心尖1523m同属千里岗山脊，分属淳安、开化。；是否落在保护区核心区/缓冲区边界未查到依据，建议向开化林山乡核实</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">19</td>
+<td class="nm"><span class="n">桃源尖</span><span class="r">丽水·遂昌县（龙游/衢江交界）</span><span class="a">别名：绿春湖（六春湖）</span></td>
+<td class="alt"><span class="v">1438.0<small>m</small></span><div class="bar"><i style="width:74%"></i></div></td>
+<td class="dist far"><span class="km">248.8<small>km</small></span><span class="mn">驾车约 198 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">1100—1400m山脊线绵延十里，万亩杜鹃林（春季），山脊草甸与怪石视野开阔；可连走茅山尖、六春湖方向，冬季看山脊雪景。</td>
+<td class="szn">4—5月万亩杜鹃最佳；元旦无花，山脊线风大易结冰，可观山雪景与日出，需防滑装备。</td>
+<td class="pk"><span class="pill p-loose">宽松</span><br>桃源自然村村口可停车；高山乡道弯多，节假日车位待现场确认</td>
+<td class="money">免费（村口空地；停车收费待现场确认）</td>
+<td class="tk">免费；六春湖索道（龙游毛连里方向）往返约200元/人，桃源尖徒步不强制乘索道</td>
+<td class="op">开放；处森林防火期，山脊防火道禁野外用火；雨雪冰冻路段可能封路劝返<span class="note2027">元旦可去；山脊结冰风大，防火期禁明火，雨雪天勿走长距离穿越线</span></td>
+<td class="sh">无：无景区景交，徒步起算于桃源村</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州西站→大巴至遂昌客运中心，转遂昌—高坪公交至茶树坪站后步行约1.8km；高铁到衢州接驳106km，建议自驾</td>
+<td class="th">遂昌高坪乡茶树坪村桃源自然村（村后步道口）</td>
+<td class="hk"><span class="v">3.5 km</span><span class="note">桃源村→村后步道→桃源尖往返，单程约1小时，累计爬升约340m，2小时；十里杜鹃古道连六春湖约18km另计</span></td>
+<td class="rm">主峰1438m处遂昌/龙游/衢江交界；春季为杜鹃花海，元旦为冬季山脊野线，成熟度以村后步道为主。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">20</td>
+<td class="nm"><span class="n">白菊花尖</span><span class="r">衢州·常山县</span></td>
+<td class="alt"><span class="v">1395.0<small>m</small></span><div class="bar"><i style="width:72%"></i></div></td>
+<td class="dist far"><span class="km">209.4<small>km</small></span><span class="mn">驾车约 145 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">万亩毛竹林环抱，竹海连绵、奇石飞瀑、杜鹃遍野，山顶峰会亭远眺层叠群山；森林覆盖率95%，负氧离子高。</td>
+<td class="szn">4—5月红杜鹃与夏季避暑最佳；元旦竹林山谷阴冷，山顶风大，观林海雪景，石阶湿滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区配停车场；元旦节假日上午到园后车位易紧，建议早到</td>
+<td class="money">停车费待现场确认（依据：梅树底景区公开收费公示；免票活动不含停车与景交）</td>
+<td class="tk">大门票50元/人；2026-11-01至2027-03-31（春节假期除外）参与“全球免费游衢州”免首道大门票，景交/停车自理</td>
+<td class="op">全年开放，08:00—16:30；防火期禁野外用火，雨雪冰冻可能临时管控<span class="note2027">元旦在免首道门票窗口内；石阶湿滑注意防滑，防火期禁明火</span></td>
+<td class="sh">有：景区内游览车/景交车（费用自理，班次以现场公示为准）；无镇区→登山口长途换乘</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州西/杭州南→火车至常山站/衢州站，再打车约31—40km至梅树底；公交接驳7h+，建议自驾</td>
+<td class="th">常山东案乡梅树底风景区检票口（共富广场）</td>
+<td class="hk"><span class="v">14.0 km</span><span class="note">检票口→新蓬→小岭→中篷→白菊花尖环线，累计爬升约1000m，约7小时；环浙步道</span></td>
+<td class="rm">海拔部分资料记1394.7m，景区口径1395m；登顶线较长，需具备一定体力。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">21</td>
+<td class="nm"><span class="n">括苍山·米筛浪</span><span class="r">台州·临海市</span><span class="a">别名：米筛浪</span></td>
+<td class="alt"><span class="v">1382.6<small>m</small></span><div class="bar"><i style="width:71%"></i></div></td>
+<td class="dist far"><span class="km">228.4<small>km</small></span><span class="mn">驾车约 198 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">开阔山脊排列50余座白色风机，曙光碑、日出云海星空为标志；山麓九台沟峡谷瀑布奇石，常绿阔叶林覆盖率高</td>
+<td class="szn">5-10月观云海日出避暑最佳；元旦前后可遇雾凇积雪，但高寒山路易结冰，以天气与管制为准</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>山顶曙光碑周边仅数十车位，节假日紧张，需在括苍云径小程序预约，未预约只能停山下换乘</td>
+<td class="money">平时山顶停车免费；元旦是否加价待现场确认（依据：无公开停车收费公示）</td>
+<td class="tk">免费；露营、租帐篷等项目另收费</td>
+<td class="op">全天免费开放；寒潮冰冻时张米线山门至大风车段临时交通管制（2026-12-18曾封道），解除以现场公告为准<span class="note2027">元旦大概率开放；山顶易结冰起雾，雨雪天或封道，看日出需早到</span></td>
+<td class="sh">无常规景区接驳车；节假日管制时山下换乘接驳，班次票价待现场确认</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→杭州东站高铁至临海/仙居站，再打车上山约60km，无公交</td>
+<td class="th">括苍山山门（张米线）/山顶曙光碑停车场</td>
+<td class="hk"><span class="v">10.5 km</span><span class="note">黄石坦→九台沟→跑马坪→米筛浪环线10.5km，爬升约880m，4-6h</span></td>
+<td class="rm">表内另注1382.4为2021年答复函旧口径，现采1382.6；距离表226km，实测221.5—228.4随路线波动。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">22</td>
+<td class="nm"><span class="n">青梅尖（清明尖）</span><span class="r">金华·磐安县</span><span class="a">别名：清明尖</span></td>
+<td class="alt"><span class="v">1314.0<small>m</small></span><div class="bar"><i style="width:68%"></i></div></td>
+<td class="dist far"><span class="km">193.9<small>km</small></span><span class="mn">驾车约 163 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">山脊错落33座白色风车，金华、台州、丽水三市交界三界碑，竹海松涛、高山草甸，可观云海日出与星空，是浙中知名露营观景点。</td>
+<td class="szn">5—10月避暑观云海最佳；元旦山顶零下、偶有雾凇，山路弯多窄、部分无护栏，需备防寒防滑装备。</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>滚涛村及林场一带村落停车场，车位有限；元旦自驾上山弯多路窄，建议早到</td>
+<td class="money">待现场确认（游记口径：停车+卫生费8小时内约15元，官方未公示，日间徒步是否收费不明）</td>
+<td class="tk">免大门票；收卫生费（8h内15元、8—30h30元、超30h50元，露营口径，待现场确认）</td>
+<td class="op">山野开放，无固定闭园时间；冬季森林防火期内严禁野外用火，雨雪冰冻可能临时管控<span class="note2027">元旦可去；山顶低温结冰、山路无护栏，防火期内禁止明火露营，出发前查磐安天气与管制</span></td>
+<td class="sh">无：无景区景交车，终点村落需自驾或包车接驳</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州东/机场大巴→磐安客运中心，再换Y2/306路至仁川滚涛路口后步行1.8km，全程6h+，末段无公交，建议自驾</td>
+<td class="th">磐安县仁川镇滚涛村（黄檀林场方向登山口）</td>
+<td class="hk"><span class="v">11.0 km</span><span class="note">滚涛村→风门岭古道→黄檀林场→青梅尖三界碑环线，累计爬升约500m，3—4小时；也可自驾至山顶风车平台后短途步行</span></td>
+<td class="rm">海拔1314.0m取磐安第一高峰公开口径；有公路可达山顶风车平台，徒步环线以滚涛村起算；末段村路无公共交通，transit_ok判不可。；卫生费15元/8h仅为游记口径，官方未公示</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">23</td>
+<td class="nm"><span class="n">大盘尖（1314）</span><span class="r">金华·婺城区/兰溪市</span><span class="a">别名：水牛背、情人尖</span></td>
+<td class="alt"><span class="v">1312.0<small>m</small></span><div class="bar"><i style="width:68%"></i></div></td>
+<td class="dist far"><span class="km">165.0<small>km</small></span><span class="mn">驾车约 113 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">北山山脊线视野开阔，可远眺金华盆地与兰江；古道穿竹林溪谷，鹿女湖水杉、棋盘石、虎岩诸景，山顶立三角塔与“1314”标识。</td>
+<td class="szn">春秋两季古道徒步最佳；元旦山顶清冷，可观云海日出与山间盘景，步道石阶雨后湿滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>智者寺停车场车位充足；节假日景区管控时段统一停双龙游客中心/临时停车场</td>
+<td class="money">智者寺停车场约10元/辆；凭当日景交车票可在游客中心停车场免费停</td>
+<td class="tk">双龙景区大门票80元/人；霞客古道为开放型山间步道，免大门票即可进入；主峰段无另收费</td>
+<td class="op">淡季11月—次年3月 8:40—16:30；雨雪冰冻可能临时管控，古道全年可走<span class="note2027">元旦正常开放；山顶低温风大，防火期禁明火，结冰段注意防滑</span></td>
+<td class="sh">有：景区景交专线（游客中心↔鹿田/盘前方向，班次以现场为准）；古道入口智者寺无需换乘</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→杭州东→火车至金华站，接驳约8km；Y5路支线可达智者寺路口，末段需打车或公交</td>
+<td class="th">金华双龙风景名胜区智者寺（霞客古道入口）</td>
+<td class="hk"><span class="v">12.0 km</span><span class="note">智者寺→霞客古道→羊甲山/鹿女湖→盘前→大盘尖往返，累计爬升约700m，4—5小时；山脊段土路</span></td>
+<td class="rm">主峰海拔1312.0m，山顶三角塔尖1314m取“一生一世”意，景区标牌记1314m；登顶山脊段为野路，有路条。；本条目为金华北山大盘尖（兰溪交界），与基线磐安“大盘山 1245.0m”国家级自然保护区不是同一座山，勿合并混淆。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">24</td>
+<td class="nm"><span class="n">神仙居</span><span class="r">台州·仙居县</span></td>
+<td class="alt"><span class="v">1271.0<small>m</small></span><div class="bar"><i style="width:65%"></i></div></td>
+<td class="dist far"><span class="km">197.8<small>km</small></span><span class="mn">驾车约 151 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">火山流纹岩奇峰林立，六条高空栈道串联如意桥等跨谷桥，观音峰、云海飞瀑为标志，森林覆盖率93%以上</td>
+<td class="szn">春秋两季最宜；冬季云海频发，栈道背阴处偶有结冰，节假日人流集中</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>游客中心及南北门均有正规停车场、车位数百；元旦上午8:30后南门易满，有停车引导</td>
+<td class="money">小车5元/小时，单日封顶20元，前30分钟免费；元旦不另加价</td>
+<td class="tk">大门票110元；南天索道上行65/下行55、往返120元，北海索道上行55/下行45；南天顶观景台99元</td>
+<td class="op">全年开放，冬令7:30-17:00（15:00停止入园）；北海索道2026-11-30至12-16维保，元旦预计恢复，以公告为准<span class="note2027">元旦正常开放，建议提前购票；栈道易结冰，特惠票12-31止</span></td>
+<td class="sh">有景区观光车：游客中心⇌南门/北门单程5元，南北门往返联票10元/人</td>
+<td class="tr"><span class="t-ok">可</span><br>可：地铁6号线→杭州东站高铁至仙居站，转仙居-神仙居线公交直达游客中心</td>
+<td class="th">神仙居景区游客中心（白塔镇，近南门）</td>
+<td class="hk"><span class="v">7.5 km</span><span class="note">索道上下后栈道环线约7.5km，3.5-5h；南步道上下3km拔高500m约2h</span></td>
+<td class="rm">索道+栈道为主，索道上下后环线 7.5km；主峰大青岗不在常规游线。</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">25</td>
+<td class="nm"><span class="n">观音尖</span><span class="r">杭州·桐庐县</span><span class="a">别名：大头湾山</span></td>
+<td class="alt"><span class="v">1246.5<small>m</small></span><div class="bar"><i style="width:64%"></i></div></td>
+<td class="dist near"><span class="km">66.5<small>km</small></span><span class="mn">驾车约 49 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">龙门山脉中山山脊，雾泥岗起沿箬竹灌木与芒草山脊起伏，山顶金钱松与测绘水泥柱为标志；远眺富春江与连绵层峦，晴好天气可遇云海，峡谷溪瀑碧潭众多。</td>
+<td class="szn">春秋两季山脊徒步最佳，初夏林绿、深秋彩叶；元旦山顶风大、灌木路易结冰，虫蛇虽少但柴草挡道，需穿防滑鞋。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>大奇山景区停车场（岩下/金牛山村方向），节假日上午可能排队</td>
+<td class="money">小车约10元/次（携程笔记口径）；元旦是否加价待现场确认</td>
+<td class="tk">大奇山国家森林公园门票约45元；白云源景区95元/人含观光车（仅到下方峡谷游览区，不通主峰）；主峰观音尖无门票、无景区管理</td>
+<td class="op">野线开放；未检索到自然保护区禁入公告，但山道柴草茂密、蚂蟥马蜂蛇虫较多，气候多变、山顶云海方向难辨；雨雪后湿滑结冰，不建议单人登顶<span class="note2027">元旦野线开放；冬季雨雪后山脊结冰、能见度低，出发前备离线轨迹与领队同行，勿进入未开发岔路</span></td>
+<td class="sh">无主峰接驳；大奇山景区内有林间步道与滑道（约30元），白云源景区含观光车，均不到观音尖</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→富阳西至深澳专线→桐庐K303路→Y07大奇山旅游专线，约3h49min，步行443m</td>
+<td class="th">大奇山国家森林公园（金牛山村岩下自然村方向）</td>
+<td class="hk"><span class="v">18.0 km</span><span class="note">金牛村→大奇山→雾泥岗→观音尖→红旗林场→白云源穿越约18km、用时约8h；另有龙脊线约15.4km、爬升约1066m；原路返回大奇山方向里程相近，爬升约1000m</span></td>
+<td class="rm">白云源景区仅开发到下方峡谷游览区，主峰观音尖为野线，不另建景区条目。登山口有大奇山（金牛村岩下）、白云源、剪溪坞等多个方向，本表以相对成熟的大奇山方向起算；未检索到该山划入清凉峰/大盘山等保护区核心区的公告。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">26</td>
+<td class="nm"><span class="n">大盘山</span><span class="r">金华·磐安县</span></td>
+<td class="alt"><span class="v">1245.0<small>m</small></span><div class="bar"><i style="width:64%"></i></div></td>
+<td class="dist far"><span class="km">180.3<small>km</small></span><span class="mn">驾车约 152 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">常绿阔叶林与针阔混交林茂密，有火山湖、平板溪与高山湿地，药用植物种质丰富，群峰叠翠、沟谷幽深</td>
+<td class="szn">春末至秋季外围花溪一带适宜；冬季保护区内阴冷湿滑，主峰区域不安排公众登山</td>
+<td class="pk"><span class="pill p-loose">宽松</span><br>保护区外围村镇路边停车；主峰无正规停车场，待现场确认（依据：无景区配套停车公示）</td>
+<td class="money">待现场确认（依据：保护区未设收费停车场公开标准）</td>
+<td class="tk">主峰不售票；山麓花溪景区（AAA）成人票约65元，2026-12-20起因雨雪冰冻临时关闭</td>
+<td class="op">不对外开放攀登：大盘山为国家级自然保护区，核心区/缓冲区禁止擅自进入；无官方对公众开放的登顶步道，光明村等进山口设防火检查站扫码登记，驴友古道属保护区管控范围、擅自进入违规<span class="note2027">元旦主峰仍属管控保护区不建议前往；山麓景区以官方公告为准</span></td>
+<td class="sh">无景区接驳车；镇区至保护区外围无固定班车</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁→机场大巴磐安线→磐安204路至大盘客运站，核心区无公交可达</td>
+<td class="th">大盘镇（保护区外围，主峰无公开登山口）</td>
+<td class="hk"><span class="v warn">禁登</span><span class="note">禁止攀登，无公开徒步往返里程；大盘山古道为驴友穿越线，未对公众开放</span></td>
+<td class="rm">核心区禁登，表中门票/徒步对应山麓花溪景区，非主峰。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">27</td>
+<td class="nm"><span class="n">东白山·太白峰</span><span class="r">金华·东阳市/绍兴·诸暨市交界</span><span class="a">别名：太白峰</span></td>
+<td class="alt"><span class="v">1194.6<small>m</small></span><div class="bar"><i style="width:61%"></i></div></td>
+<td class="dist far"><span class="km">110.0<small>km</small></span><span class="mn">驾车约 93 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">高山草甸连绵，山脊大风车、茶园、溪流与天池相间，秋有芦苇云海，冬有雾凇，千年杜鹃林与仙姑殿点缀山巅</td>
+<td class="szn">4-5月杜鹃、9-11月秋草云海最佳；元旦前后为浙江雾凇热门点，需盯天气，道路结冰风险高</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>廖宅山脚有免费停车场；龙门顶/茶场盘山公路可停半山车位，节假日紧张、建议早到</td>
+<td class="money">廖宅及山顶路边停车免费；元旦是否收费待现场确认（依据：无公开停车收费公示）</td>
+<td class="tk">免费，无大门票、无预约</td>
+<td class="op">2026-12-18 18:00起暂停开放（冰冻+核心区道路封闭施工，工期约三个月、至2027年3月前后）；截至2026-12-30未发布恢复公告，元旦恢复概率低<span class="note2027">元旦大概率仍封闭：出行前须查“东阳东白山”公众号或致电确认，勿按可登顶安排行程；雾凇需寒潮后清晨观赏</span></td>
+<td class="sh">无固定景区接驳车；东阳客运站有东白山专线大巴（7:30/13:30，单程约20元），停运状态待确认</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁→机场大巴诸暨线→诸暨102路→281A路至廖宅站，换乘多、耗时长</td>
+<td class="th">诸暨市东白湖镇廖宅村登山口（备选龙门顶/茶场半山公路）</td>
+<td class="hk"><span class="v">6.0 km</span><span class="note">廖宅→龙门顶→太白峰往返约6km，爬升约700m，3-4h；半山登顶约1km</span></td>
+<td class="rm">海拔表记1194，官方口径1194.6；表内“正常开放”已被2026-12-18封闭公告推翻，以本表为准。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="0" data-bus="1">
+<td class="c-idx">28</td>
+<td class="nm"><span class="n">雁荡山·百岗尖</span><span class="r">温州·乐清市</span><span class="a">别名：百岗尖</span></td>
+<td class="alt"><span class="v">1108.0<small>m</small></span><div class="bar"><i style="width:57%"></i></div></td>
+<td class="dist far"><span class="km">291.0<small>km</small></span><span class="mn">驾车约 248 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">火山岩山脊裸露嶙峋，叠石遍布，登顶俯瞰雁荡群峰、远眺东海；沿途茶园幽谷与大龙湫瀑布相接，山势雄奇</td>
+<td class="szn">春秋两季宜山脊徒步；冬季干燥少蛇但风大岩滑，夏季注意防蛇，不建议新手冬季独行</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>大龙湫景区停车场有正规车位，节假日上午较满；野线起点周边为村道停车，待现场确认</td>
+<td class="money">大龙湫停车场收费标准待现场确认（依据：未见公开定价公示）；元旦是否加价待确认</td>
+<td class="tk">大龙湫景区门票50元（雁荡联票B线200元/3日）；百岗尖为户外野线本身无门票，东百岗尖一带军事禁区勿擅入</td>
+<td class="op">非景区常规线路：登顶为山脊野路，多段乱石坡与绳索辅助路段，未设游览设施；雨天冰冻路滑风险高<span class="note2027">元旦山脊风大岩滑，野线风险高；常规景点开放，登顶前核对天气</span></td>
+<td class="sh">无登山接驳车；雁荡山站至各景区有公交/景区班车，大龙湫片区可打车接驳</td>
+<td class="tr"><span class="t-ok">可</span><br>可：地铁6号线→高铁至雁荡山站，转乐清581路至能仁(东园)站步行到起点</td>
+<td class="th">大龙湫景区停车场（能仁村东园方向，野线起点）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">大龙湫→龙湫背→百岗尖环线约10km，爬升约1000m，7-7.5h，需手足并用</span></td>
+<td class="rm">终点不同：野线大龙湫入口291.0km，灵峰景区入口302.2km（表301）；海拔1108为西峰登顶石碑值，乐清地貌资料另记1056.6。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">29</td>
+<td class="nm"><span class="n">天台山·华顶</span><span class="r">台州·天台县</span><span class="a">别名：华顶</span></td>
+<td class="alt"><span class="v">1098.0<small>m</small></span><div class="bar"><i style="width:56%"></i></div></td>
+<td class="dist far"><span class="km">215.6<small>km</small></span><span class="mn">驾车约 190 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">千年云锦杜鹃林、云雾茶园与古木参天，归云亭观华顶归云，华顶讲寺古迹；冬季雾凇玉树琼枝，与云海日出并称四绝</td>
+<td class="szn">5月杜鹃、夏避暑、秋观日出；12月下旬至1月为雾凇期，清晨至上午冰晶最完整，寒潮后概率最高</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>华顶景区停车场车位有限，雾凇与节假日人流大；冬季常统一在游客中心换乘，私家车上山受限</td>
+<td class="money">7座及以下1小时内免费，超1小时10元/次·辆；7座以上20元/次；元旦不另加价</td>
+<td class="tk">大门票50元；无索道；游客中心至景区旅游巴士40元/人（往返）</td>
+<td class="op">全年开放7:00-16:00；雨雪冰冻天气曾临时关闭（2026-12-21恢复），以天台山旅游集团公告为准<span class="note2027">元旦雾凇热门、停车压力大，需早出发关注路况；山顶低温注意保暖</span></td>
+<td class="sh">有旅游巴士：天台山游客中心→华顶景区，去程8:00-14:00、返程10:00-17:00，约60分钟一班，40元/人</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→杭州东站高铁至天台山站，再打车/接驳约30km上山，无直达公交</td>
+<td class="th">华顶景区莲花池入口；冬季从天台山游客中心换乘上山</td>
+<td class="hk"><span class="v">3.0 km</span><span class="note">莲花池→茶园→归云亭→华顶讲寺环线约3km，爬升小，1.5h；霞客古道约10km</span></td>
+<td class="rm">推荐路线224.0km，最短路线215.6km（本表取最短），表记224。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">30</td>
+<td class="nm"><span class="n">西白山</span><span class="r">绍兴·嵊州市</span><span class="a">别名：太白山</span></td>
+<td class="alt"><span class="v">1095.7<small>m</small></span><div class="bar"><i style="width:56%"></i></div></td>
+<td class="dist far"><span class="km">146.7<small>km</small></span><span class="mn">驾车约 147 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">高山草甸视野开阔，沿途溪谷、竹林、古香榧林、万亩高山茶园，登顶可见会稽山脊线与远处剡溪；冬季林场与湖荡榺一带偶见雾凇。</td>
+<td class="szn">5—10月避暑观云海杜鹃最佳；元旦山顶零下、林场段易结冰，可看雾凇与雪后山景，需冰爪防滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>小昆村党群服务中心周边村口免费停车，车位有限；元旦自驾建议上午早到</td>
+<td class="money">免费（村口空地，无正规收费岗；节假日是否加价待现场确认）</td>
+<td class="tk">免费（美丽乡村游线，无大门票）</td>
+<td class="op">全天开放；处森林防火期，严禁野外用火；雨雪冰冻路段可能临时管控劝返<span class="note2027">元旦正常开放；山顶低温或有雾凇，结冰路滑须备冰爪登山杖，防火期禁明火</span></td>
+<td class="sh">无：无景区景交，登山口即在小昆村，徒步起算</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→杭州东→T7449至嵊州新昌站，转G81/701/708A路至石璜后末段步行约4.8km，全程6h+，建议自驾</td>
+<td class="th">嵊州石璜镇小昆村党群服务中心（忘忧西白古道口）</td>
+<td class="hk"><span class="v">10.0 km</span><span class="note">小昆村→忘忧古道→林场→西白山顶环线，累计爬升约750m，3.5—4.5小时；部分林间土路</span></td>
+<td class="rm">海拔官方口径1095.7m，部分宣传作1096/1080m；后半段为林间土路，非全石铺台阶。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">31</td>
+<td class="nm"><span class="n">窑头山</span><span class="r">杭州·余杭区</span></td>
+<td class="alt"><span class="v">1095.0<small>m</small></span><div class="bar"><i style="width:56%"></i></div></td>
+<td class="dist near"><span class="km">73.0<small>km</small></span><span class="mn">驾车约 77 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">天目山脉东端主峰，大麓寺一带林道与山脊相连，途经彩虹谷、白水涧峡谷，竹林杉木与灌草交错；山顶视野开阔，可俯瞰余杭西部群山，冬季寒潮后或有雾凇。</td>
+<td class="szn">春秋徒步与夏季避暑为佳，秋冬落叶层厚；元旦前后山区易结冰，雨雪后林道可能临时封闭，出行前查余杭文旅与交管公告。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>大麓寺周边停车位较为有限；自驾直达，节假日建议早到</td>
+<td class="money">大麓寺停车场免费（依据：头条/潮新闻游记口径）；是否设村民收费车位待现场确认</td>
+<td class="tk">免费（户外野线，无景区大门票；彩虹谷、白水涧为相邻收费景区）</td>
+<td class="op">免费野线开放；森林防火期（11月—次年4月）禁带火种；2026-12-19雨雪冰冻后鸬鸟太大线、上高至大麓寺林道已临时封闭管控，元旦是否解除以现场公告为准，结冰期不建议自驾上山<span class="note2027">元旦视冰雪情况开放；太大线/大麓寺林道遇寒潮易临时封控，山路结冰需防滑链与登山杖，出发前查余杭发布</span></td>
+<td class="sh">无景区接驳车；公交到山沟沟总站后无公交通达大麓寺，需自驾、包车或长距离步行</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线转2号线至良渚站，换7437路至山沟沟总站后仍需步行12.4km，约6h19min</td>
+<td class="th">余杭鸬鸟镇大麓寺</td>
+<td class="hk"><span class="v">12.5 km</span><span class="note">太公堂→彩虹谷→大麓寺→窑头山→白水涧环线约12.5km（25里），累计爬升约1183m，约3.5h；密林段柴草茂密，需备离线轨迹</span></td>
+<td class="rm">实测驾车73.0km（&lt;100km，按清单规则会被标红）；登山口为大麓寺，冬季雨雪冰冻期太大线、上高至大麓寺林道易临时封闭。海拔1095m为政府地理资料与户外轨迹一致口径。；与基线鸬鸟山（平天堂 869.0m）登山口不同，本条终点为大麓寺，非重复条目。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">32</td>
+<td class="nm"><span class="n">龙门山·杏梅尖</span><span class="r">杭州·富阳区</span><span class="a">别名：杏梅尖</span></td>
+<td class="alt"><span class="v">1067.6<small>m</small></span><div class="bar"><i style="width:55%"></i></div></td>
+<td class="dist near"><span class="km">46.3<small>km</small></span><span class="mn">驾车约 44 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">龙门山古道穿柳杉林、金钱松林，经龙门飞瀑、杏梅坞水库、齐风口至黄梅尖，山顶俯瞰富春江南岸群山；冬季低温水汽充沛，易现雾凇。</td>
+<td class="szn">春秋两季最佳；夏季避暑看瀑布，冬季12月—1月山顶雾凇概率高，元旦前后可关注寒潮后放晴。</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>瑶坞村沿线约3个露天停车场，车位有限；元旦周末8:30后易满，需早到</td>
+<td class="money">小车10元/天，七座以上20元/天；元旦未见加价公告（依据：两步路徒步轨迹）</td>
+<td class="tk">免费（古道/森林公园；龙门古镇免票）</td>
+<td class="op">正常开放；森林防火期至2027-04-30，禁带火种；雨雪后上山道可能结冰管制<span class="note2027">元旦开放；山顶或有雾凇，雨雪后石阶结冰，关注富阳管制公告</span></td>
+<td class="sh">无景区接驳车；公交到龙门农贸市场后需步行2.7km或打车</td>
+<td class="tr"><span class="t-mid">一般</span><br>地铁6号线桂花西路站换2358路至龙门农贸市场，步行2.7km，约2h13min</td>
+<td class="th">富阳龙门镇瑶坞村停车场（龙门山漂流停车场）</td>
+<td class="hk"><span class="v">13.0 km</span><span class="note">瑶坞村登山口环线，经龙门飞瀑、杏梅坞水库、齐风口上杏梅尖，约13km、累计爬升约1000—1070m，5—8h</span></td>
+<td class="rm">杏梅尖为富阳最高峰；飞书表未收录（本地清单独有），环线约 13km。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">33</td>
+<td class="nm"><span class="n">扑船山</span><span class="r">绍兴·嵊州市</span><span class="a">别名：覆船峰、扑船峰</span></td>
+<td class="alt"><span class="v">1021.0<small>m</small></span><div class="bar"><i style="width:52%"></i></div></td>
+<td class="dist far"><span class="km">145.8<small>km</small></span><span class="mn">驾车约 130 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">浙东四明山山脊松林与灌草坡，红佛寺、龙凤潭沿溪石阶而上；扑船山峰形如倒扣船，四周高山环抱，山顶林木遮挡、视野受限，相邻金钟山方向360°全景开阔。</td>
+<td class="szn">春秋徒步最佳，夏季高山避暑；寒潮后高海拔或有雾凇积雪，元旦山脊风大、石阶易结冰，建议自驾前往。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>华丰村内有停车场和厕所，车位不多；周末及节假日易满，建议早到</td>
+<td class="money">待现场确认（依据：两步路/美篇徒步攻略仅记村内停车，未列收费标准）</td>
+<td class="tk">免费（户外古道，无景区大门票）</td>
+<td class="op">古道正常开放；森林防火期禁带火种；冬季寒潮后高海拔或有雾凇积雪，山路结冰需关注嵊州天气与路况<span class="note2027">元旦开放；寒潮后或有雾凇积雪，山路结冰，建议结伴并备防滑装备</span></td>
+<td class="sh">无景区接驳车；嵊州北站/客运中心出站后需换多趟公交，末段步行约3.3km</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→火车K3107杭州东→嵊州北→G281路→201路→k15路至红佛寺路口，步行3.3km，约5h39min</td>
+<td class="th">嵊州黄泽镇华丰村停车场（红佛寺方向）</td>
+<td class="hk"><span class="v">12.0 km</span><span class="note">华丰村→红佛寺→扑船峰→华丰村环线约12km、累计爬升约900m、约5.5h；与金钟山连穿为经典线，两峰之间山脊线贯通</span></td>
+<td class="rm">扑船山1021.0m为四明山脉最高点，但山顶林木环绕、视野受限；相邻金钟山1018.0m视野360°更好，经典线为两峰连穿，详见现有清单“四明山·金钟山”条目。两者为同一山脉的两个峰，登山口同为华丰村（红佛寺方向）。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">34</td>
+<td class="nm"><span class="n">四明山·金钟山</span><span class="r">绍兴·嵊州市</span><span class="a">别名：金钟山</span></td>
+<td class="alt"><span class="v">1018.0<small>m</small></span><div class="bar"><i style="width:52%"></i></div></td>
+<td class="dist far"><span class="km">148.2<small>km</small></span><span class="mn">驾车约 124 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">浙东四明山主峰，山顶360°群山全景；华丰村沿溪石阶经红佛寺、龙凤潭上金钟顶，山上多灌草与松林，视野开阔。</td>
+<td class="szn">春秋最佳；夏季高山避暑，冬季寒潮后高海拔有雾凇积雪；元旦徒步需防结冰。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>华丰村内有停车场和厕所，车位不多；周末及节假日易满，建议早到</td>
+<td class="money">待现场确认（依据：两步路/美篇徒步攻略仅记村内停车，未列收费标准）</td>
+<td class="tk">免费（户外古道；余姚四明山国家森林公园为另一收费景区，大门票50元/半票25元）</td>
+<td class="op">古道正常开放；森林防火期禁带火种；山区冬季易结冰，需关注嵊州天气与路况<span class="note2027">元旦开放；寒潮后或有雾凇积雪，山路结冰，建议自驾</span></td>
+<td class="sh">无景区接驳车；嵊州北站/客运中心出站后需换多趟公交，末段步行3.3km</td>
+<td class="tr"><span class="t-mid">一般</span><br>杭州东站火车至嵊州北站，转公交k15路至红佛寺路口，步行3.3km，约5h39min</td>
+<td class="th">嵊州黄泽镇华丰村停车场（红佛寺方向）</td>
+<td class="hk"><span class="v">5.0 km</span><span class="note">华丰村—红佛寺—龙凤潭—金钟顶—寒峰大环线约9—11km、爬升约900—950m、5—6h；另有约5km短环线（爬升约226m、1.5—2h）</span></td>
+<td class="rm">终点不同：嵊州华丰村148.2km（本表），余姚四明山镇甘竹岭160.0km（表值）；主峰金钟山位于嵊州境内；相邻扑船山 1021.0m 为四明山脉最高点、山顶林木遮挡视野，金钟山 360° 视野更好，经典线为两峰连穿（两峰同起华丰村红佛寺方向，详见清单“扑船山”条目）</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">35</td>
+<td class="nm"><span class="n">玉苍山</span><span class="r">温州·苍南县</span><span class="a">别名：白云山（旧名）</span></td>
+<td class="alt"><span class="v">921.5<small>m</small></span><div class="bar"><i style="width:47%"></i></div></td>
+<td class="dist far"><span class="km">396.0<small>km</small></span><span class="mn">驾车约 296 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">花岗岩石海、摇动岩回音石等奇石林立，森林覆盖率96%以上，怪石、日出、云海为“三绝”，林间有法云古寺与天湖。</td>
+<td class="szn">春秋登山观云海最佳；元旦山顶风大体感凉，步道林密，晴好天可观石海日出，雨天湿滑需防滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区多块停车场（南门/3号停车场），车位较充足；元旦上午到园后偏紧</td>
+<td class="money">小车约10元/次（汽车之家自驾游记口径）；元旦是否加价待现场确认</td>
+<td class="tk">大门票免费（2024年五一起永久免票）；无索道，景交待现场确认</td>
+<td class="op">正常开放，7:00—17:00；冬季雨雪冰冻可能临时管控栈道<span class="note2027">元旦正常开放、免门票；摩天岭35°石脊需抓铁链，恐高可走绕行步道，雨雪天谨慎</span></td>
+<td class="sh">无索道；景区内步行游览，南门停车场直登摩天岭步道</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→杭州东高铁至苍南站，再打车/接驳约24km上山；山下无直达景区公交</td>
+<td class="th">玉苍山国家森林公园南门/3号停车场</td>
+<td class="hk"><span class="v">7.0 km</span><span class="note">南门/3号停车场→绿野仙踪林道→摩天岭→玉苍顶峰（望远坪）→摩天栈道→法云寺小环线，累计爬升约300m，2—3小时</span></td>
+<td class="rm">海拔921.5m为省林业局/省文旅厅公开口径；停车费为2019游记口径，近年未公示，标待现场确认；无索道。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">36</td>
+<td class="nm"><span class="n">乌龙山</span><span class="r">杭州·建德市</span></td>
+<td class="alt"><span class="v">916.6<small>m</small></span><div class="bar"><i style="width:47%"></i></div></td>
+<td class="dist far"><span class="km">109.2<small>km</small></span><span class="mn">驾车约 81 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">登顶俯瞰新安江、富春江、兰江三江汇流，山脊松涛竹海，留有雷公庵、栖龙庵、祖师殿等古寺遗迹，冬季可见雾凇雪景。</td>
+<td class="szn">春秋登山观景最佳；元旦为杭州寒潮冰冻重点山区之一，山顶易结冰冻，晴日可看三江与山雪。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>玉泉寺及梅城林场百步岭一带停车场，车位尚可；元旦徒步者增多，建议早到</td>
+<td class="money">待现场确认（依据：林场/寺边路边停车，未见公示收费标准）</td>
+<td class="tk">免费（山野古道+绿道，无大门票）</td>
+<td class="op">山野开放；2026-12-20至2027-02-20为建德森林防火禁令期，禁一切野外用火；雨雪冰冻路段临时管控<span class="note2027">元旦可去；处寒潮冰冻重点山区，石阶古道易结冰，防火禁令期禁止明火，出发前查建德天气</span></td>
+<td class="sh">无：无景区景交，梅城古镇到登山口步行约20分钟或短途打车</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→桂花西路，转富阳/桐庐/建德多路公交至梅城，全程6h+、换乘多；建议自驾或梅城打车</td>
+<td class="th">建德梅城玉泉寺/梅城林场百步岭停车场</td>
+<td class="hk"><span class="v">12.0 km</span><span class="note">百步岭→雷公庵→乌龙山金顶四方亭环线（东上西下），累计爬升约900m，3.5—4小时；亦有8km短环线与原路返回线</span></td>
+<td class="rm">海拔916.6m取自杭州高峰系列公开口径；建德境内最高为山羊坞尖1157.8m（偏远未列），本峰以古严州名山与成熟步道入选。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">37</td>
+<td class="nm"><span class="n">鸬鸟山（平天堂）</span><span class="r">杭州·余杭区</span><span class="a">别名：平天堂</span></td>
+<td class="alt"><span class="v">869.0<small>m</small></span><div class="bar"><i style="width:45%"></i></div></td>
+<td class="dist near"><span class="km">63.4<small>km</small></span><span class="mn">驾车约 56 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">浙北小武功山，山顶高山草甸与山脊线开阔，春杜鹃、夏云海、秋层林、冬雾凇；古道石阶串联竹林、杉木林与灌草。</td>
+<td class="szn">4—5月杜鹃、夏季云海为佳；冬季寒潮后雾凇云海概率高，元旦前后可留意。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>鱼鳞坝附近可免费停车；东段入口停车位少，节假日9:00后易满</td>
+<td class="money">鱼鳞坝周边免费停车；部分村民车位10元/次、节假日20元/次（依据：汽车之家论坛游记）</td>
+<td class="tk">免费</td>
+<td class="op">正常开放；森林防火期（11月—次年4月）禁带火种；野山未开发，注意路况<span class="note2027">元旦开放；冬季雾凇云海，山顶风大、石阶易结冰</span></td>
+<td class="sh">无景区接驳车；公交到泗溪村/白沙站后需长距离步行或打车</td>
+<td class="tr"><span class="t-mid">一般</span><br>地铁2号线良渚站换7457路至泗溪村，步行4.2km，约3h50min</td>
+<td class="th">余杭鸬鸟鱼鳞坝（鸬鸟山古道东段入口）</td>
+<td class="hk"><span class="v">8.2 km</span><span class="note">鱼鳞坝/罗窑坞山脊环线，垂直提升约720m，4—5h</span></td>
+<td class="rm">平天堂为主峰名；山脊环线属半野线，无景区管理，雨后湿滑。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">38</td>
+<td class="nm"><span class="n">江郎山</span><span class="r">衢州·江山市</span></td>
+<td class="alt"><span class="v">819.1<small>m</small></span><div class="bar"><i style="width:42%"></i></div></td>
+<td class="dist far"><span class="km">271.3<small>km</small></span><span class="mn">驾车约 186 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">三爿石（郎峰/亚峰/灵峰）丹霞赤壁、一线天与登天坪石阶，徐霞客三游之地，神州丹霞第一奇峰</td>
+<td class="szn">4–6月、9–11月丹霞色最佳；元旦处于免票期但郎峰结冰风险高，需盯天气</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>游客中心有正规停车场，元旦假期车位偏紧；登山口需换乘景交</td>
+<td class="money">小车10元/次（驴友口径，以现场公示为准）</td>
+<td class="tk">2026-11-01—2027-03-31（不含春节假期）免首道大门票；常态淡季（12—2月）60元、旺季（3—11月）90元；景交车15元/人（不免）；二次消费自理</td>
+<td class="op">景区正常开放08:00–17:00；郎峰景点自2026-12-21起因雨雪冰冻临时关闭，恢复时间另行通知；2026-12-31 18:00至2027-01-01 12:00因新年登高活动临时管控，仅持通行证人员可入园<span class="note2027">元旦1月1日上午12:00前活动管控无通行证不能入园；郎峰因结冰暂未恢复，出发前电话0570-4911010核实；免大门票但景交15元照付</span></td>
+<td class="sh">有：景区景交车15元/人，游客中心→十八曲登山口，单程约数分钟</td>
+<td class="tr"><span class="t-ok">可</span><br>可；高铁至江山站，转江山302路/旅游专线至江郎山站，步行约800m到游客中心</td>
+<td class="th">江郎山景区游客中心（十八曲登山口，郎峰步道）</td>
+<td class="hk"><span class="v">4.0 km</span><span class="note">游客中心乘景交至十八曲，步道→登天坪→郎峰天游原路往返，累计爬升约460m，石阶3500余级，全程约2.5–3小时；郎峰关闭期间只能走十八曲外围环线</span></td>
+<td class="rm">海拔采用官方郎峰819.1m；表格记819m一致；表格记271km，实测271.3km一致；表格“2026年12月—2027年3月核心景区免门票（不含春节）”已核实为“全球免费游衢州”活动，期为2026-11-01—2027-03-31、不含春节假期，免首道大门票，景交/二次消费不免；另两条关键风险：郎峰2026-12-21起因结冰临时关闭、12-31晚至1-1中午登高活动通行证管控，均为表格未覆盖的最新公告；常态票价淡季60/旺季90、景交15元来自江山旅发与游记。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">39</td>
+<td class="nm"><span class="n">雪窦山</span><span class="r">宁波·奉化区</span></td>
+<td class="alt"><span class="v">800.0<small>m</small></span><div class="bar"><i style="width:41%"></i></div></td>
+<td class="dist far"><span class="km">186.7<small>km</small></span><span class="mn">驾车约 140 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">千丈岩飞瀑（落差184m）、妙高台别墅、雪窦寺弥勒道场、三隐潭峡谷与山林，人文与溪瀑相融</td>
+<td class="szn">3–5月杜鹃春花、10–11月秋景；冬季少雨，但山谷湿滑，索道/列车视天气运行</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>溪口-滕头游客中心有大型停车场，节假日车位较紧；私家车不上山，须换景区景交</td>
+<td class="money">待现场确认（依据：溪口-滕头游客中心停车场，公开停车费标准未在官方购票页列明）</td>
+<td class="tk">雪窦山门票150元/人（含往返景交车；老人90、儿童75、大学生90）；观光列车、观光索道常规另计50元/人；2027-01-01—02-28（不含春节2/5—2/13）购雪窦山票或溪口全票可免费体验观光列车+索道；弥勒圣坛60元另计</td>
+<td class="op">正常开放；2027-01-01起观光列车恢复运营；雨雪冰冻部分路段湿滑，景交/索道可能临时调整，以景区当日公告为准<span class="note2027">元旦正常开放，观光列车1月1日恢复；1/1—2/28（除春节）票含免费缆车与幸福列车；元旦山谷阴冷，注意防滑</span></td>
+<td class="sh">有：景区往返大巴含在150元门票内，游客中心→雪窦寺/千丈岩/三隐潭各站点换乘</td>
+<td class="tr"><span class="t-ok">可</span><br>可；高铁至奉化站/宁波站，转230路/988路公交至溪口-滕头游客中心，再换雪窦山景交上山</td>
+<td class="th">雪窦山游客中心（溪口镇S213旁，含景交换乘枢纽）</td>
+<td class="hk"><span class="v">5.0 km</span><span class="note">游客中心乘景交至雪窦寺站→千丈岩→妙高台原路/小环线往返，约5km；三隐潭方向环线约8.3km、爬升约398m；含索道/列车接驳</span></td>
+<td class="rm">海拔口径存在分歧：景区资料主峰约800m，另有915m/1081m不同说法，此处按景区现行介绍取800.0m并在备注注明；表格记187km，实测186.7km，差异0.3km；表格“150元含景交，缆车/幸福列车另计”已核实，且2027元旦起限时免费体验缆车+列车（春节除外）；停车费未查到官方公示价，按规范写待现场确认；徒步5km为雪窦寺—千丈岩—妙高台常规环线，三隐潭环线8.3km来自两步路/B站轨迹。；800m 为景区现行介绍口径，915/1081 等说法待景区核实</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">40</td>
+<td class="nm"><span class="n">径山</span><span class="r">杭州·余杭区</span><span class="a">别名：凌霄峰</span></td>
+<td class="alt"><span class="v">769.2<small>m</small></span><div class="bar"><i style="width:39%"></i></div></td>
+<td class="dist near"><span class="km">59.4<small>km</small></span><span class="mn">驾车约 55 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">千年径山古道、茶园竹海与径山万寿禅寺，禅茶氛围浓厚；古道奇石、竹林与远眺西部群山视野</td>
+<td class="szn">3–4月茶园新绿、10–11月秋色最佳；元旦人少偏冷，山路背阴处易结冰</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>桐桥停车场车位有限，节假日较紧；大径山集散中心车位最多，前2小时免费，之后约5元/小时、封顶60元</td>
+<td class="money">桐桥/径山村停车场以现场公示为准；集散中心前2小时免费，之后约5元/小时、封顶60元</td>
+<td class="tk">径山古道、径山村、茶园免费；径山寺香花券30元/人（含3支清香；杭州寺庙年卡、余杭户籍及70岁以上老人免票）</td>
+<td class="op">开放；径山寺7:00–17:30（冬季以现场为准），集散中心凭身份证免费摆渡车上山；周末节假日专线班次有限<span class="note2027">元旦正常开放，古道免费、径山寺香花券30元照常；山顶背阴路段结冰，穿防滑鞋；释迦宝殿修缮中，部分礼佛点位调整</span></td>
+<td class="sh">有：大径山旅游集散中心免费摆渡车上山；私家车不能直达山顶，桐桥为古道步行入口</td>
+<td class="tr"><span class="t-ok">可</span><br>可；地铁2号线良渚站/3号线或杭州西站换径山专线至大径山集散中心，再换2592路至桐桥站步行约100m</td>
+<td class="th">桐桥停车场（径山古道“今道”入口，径山镇双溪方向）</td>
+<td class="hk"><span class="v">4.0 km</span><span class="note">桐桥（今道入口）→径山古道→径山寺→凌霄峰方向原路往返，单程约2km，累计爬升约300m，约2–2.5小时；古道全长5km（古化城寺—径山寺），环线可连南坞水库/九龙瀑约9.9km</span></td>
+<td class="rm">主峰凌霄峰海拔769.2m，表格记769m一致；表格记65km，实测59.4km，差异5.6km&gt;3km，原因：表格口径为到径山景区/集散中心一带，本次实测终点为桐桥古道停车场（更近山侧的步行入口），路线经杭长高速+漕雅线；香花券30元已核实，2027元旦期间无免票或停运公告；徒步4km为今道桐桥—径山寺往返，古道全长5km来自杭州网/杭州文旅局；集散中心停车费来自2026年12月游记口径。</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="1" data-bus="1">
+<td class="c-idx">41</td>
+<td class="nm"><span class="n">莫干山·塔山</span><span class="r">湖州·德清县</span><span class="a">别名：塔山</span></td>
+<td class="alt"><span class="v">719.0<small>m</small></span><div class="bar"><i style="width:37%"></i></div></td>
+<td class="dist near"><span class="km">74.6<small>km</small></span><span class="mn">驾车约 59 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">莫干山主峰塔山，山中民国别墅群、剑池、芦花荡、武陵村等人文景观众多；竹林叠翠，冬季寒潮后白云山馆、岗头路一带可见雾凇冰凌。</td>
+<td class="szn">11月下旬—12月初红枫最佳；夏季避暑；1月为淡季人少，寒潮后高山区可见雾凇。</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>私家车08:00—17:30禁入核心景区，停庾村集散中心换乘中心停车场；节假日车位偏紧</td>
+<td class="money">换乘中心计时：30分钟—5h约10元，5—10h约15元，10—15h约20元，超15h约25元；元旦未见加价（依据：visitmoganshan整理）</td>
+<td class="tk">淡季(12—2月)大门票门市50元/线上约42元；景交往返35元/人（运营期内必买，停运期改步行）；山上环线车15元/人</td>
+<td class="op">2026-12-20 13:00恢复开放（剑池、大坑暂不开放）；08:00—17:30私家车禁入，需换乘景交；雪后景区内景交曾停运、需步行<span class="note2027">元旦开放需提前购票；暴雪后或临时闭园，出发前查公告</span></td>
+<td class="sh">有：庾村集散中心→景区上下山景交往返35元/人；山上环线车15元/人招手即停（2026-12-20恢复开放时区内运营车辆停运、需步行，元旦是否发车请电话0572-8412345确认）</td>
+<td class="tr"><span class="t-ok">可</span><br>地铁10号线至春晖公园站换德清Y2路至前村站，约2h27min</td>
+<td class="th">德清莫干山旅游集散换乘中心（庾村）</td>
+<td class="hk"><span class="v">7.5 km</span><span class="note">蒋公古道小环线约7.5km，爬升约400m，新手友好</span></td>
+<td class="rm">海拔口径：飞书表记758m 系旧资料误传（原文同样指塔山），官方导览/测绘为719m（另有720、724并存）；距离表记85km，实测庾村集散中心74.6km。</td>
+</tr><tr data-near="0" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">42</td>
+<td class="nm"><span class="n">大慈岩</span><span class="r">杭州·建德市</span></td>
+<td class="alt"><span class="v">586.0<small>m</small></span><div class="bar"><i style="width:30%"></i></div></td>
+<td class="dist far"><span class="km">145.3<small>km</small></span><span class="mn">驾车约 112 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">江南悬空寺半嵌岩壁，双面天然立佛、悬崖栈道与长谷溪流，秋季银杏金黄，山壁火山碎悄岩奇观</td>
+<td class="szn">3–5月、10–11月；元旦为淡季山景清幽，银杏已落，山间阴冷注意保暖</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>景区正规停车场约300车位，元旦非旺季一般宽松，节假日午后迟到易停路边</td>
+<td class="money">小车10元/次，不限时，元旦不涨价</td>
+<td class="tk">大门票80元；观光车10元/人；索道上行80元、下行70元；玻璃栈道40元另计</td>
+<td class="op">正常开放；冬令时08:00–16:00（16:00停止入园）；建德2026-12-20至2027-02-20为森林防火禁令期，景区内开放但严禁野外用火<span class="note2027">元旦三天正常开放；冬令16:00停止入园，雨后山道湿滑注意防滑</span></td>
+<td class="sh">有：景区观光车约10元/人（游客中心→半山）</td>
+<td class="tr"><span class="t-no">不可</span><br>不便；先高铁至建德南站，换323路城乡公交至大慈岩风景区站，班次少</td>
+<td class="th">大慈岩风景区游客中心（建德市大慈岩镇）</td>
+<td class="hk"><span class="v">6.0 km</span><span class="note">游客中心→悬空寺→天然立佛→悬崖栈道环线，累计爬升约200m，2.5–3.5小时</span></td>
+<td class="rm">表格记海拔586m、距离145km，与官方口径及实测145.3km基本一致；徒步按景区环线约6km（表格3km为估算口径）；地图工具未规划出直达公交，需先高铁到建德南站再换城乡公交。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="0" data-bus="1">
+<td class="c-idx">43</td>
+<td class="nm"><span class="n">如意尖</span><span class="r">杭州·西湖区</span></td>
+<td class="alt"><span class="v">537.3<small>m</small></span><div class="bar"><i style="width:27%"></i></div></td>
+<td class="dist near"><span class="km">8.5<small>km</small></span><span class="mn">驾车约 18 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">西湖区最高峰，茶园梯田、竹林山脊视野开阔，可远眺之江与富春江，峰顶如意亭打卡，板壁山水库冬水偏蓝</td>
+<td class="szn">3–5月、10–11月春秋最佳；冬季干燥，雨天及雪后台阶湿滑，可看寒潮后山景</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>双灵村公交站旁村道/公共停车场，车位有限，周末上午易满</td>
+<td class="money">免费（村道/公共停车，以现场为准）</td>
+<td class="tk">免费（西山国家森林公园开放式游步道）</td>
+<td class="op">开放；西山国家森林公园游步道；11月1日—次年4月30日为浙江省森林防火期，禁野外用火；雨雪冰冻后石阶结冰湿滑，未见官方封山通告，谨慎登顶<span class="note2027">元旦处于森林防火期，严禁烟火；雪后石阶结冰，建议穿防滑鞋并关注天气</span></td>
+<td class="sh">无，需自驾或公交至登山口</td>
+<td class="tr"><span class="t-ok">可</span><br>可：地铁6号线2站至科海路站B1口，换539路10站至如意尖站，约39分钟，4元</td>
+<td class="th">双灵村公交站停车场（双浦镇双灵村，大岭村方向）</td>
+<td class="hk"><span class="v">8.0 km</span><span class="note">双灵村→茶园→大岭村→如意尖→板壁山水库下撤环线，全程约8km，爬升约650m，3.5–5小时</span></td>
+<td class="rm">表格记距离8km、往返6km；实测驾车8.5km，环线按潮新闻口径8km、爬升650m；登山口为双灵村公交站停车场，非封闭景区大门。</td>
+</tr><tr data-near="0" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">44</td>
+<td class="nm"><span class="n">黄杨尖</span><span class="r">舟山·定海区</span><span class="a">别名：黄杨尖山</span></td>
+<td class="alt"><span class="v">503.6<small>m</small></span><div class="bar"><i style="width:26%"></i></div></td>
+<td class="dist far"><span class="km">247.8<small>km</small></span><span class="mn">驾车约 184 分钟</span><span class="badge d">100km 外</span></td>
+<td class="sc">海岛丘陵之巅，登顶远眺舟山群岛与港湾，山有葛玄炼丹洞等道教遗迹，林木葱郁、海风清新，是本岛登高揽胜绝佳处。</td>
+<td class="szn">春秋登高观海景最佳；元旦海边风大体感凉，山路晴好易走，阴雨路滑需防滑。</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>登山口周边路边/简易停车区，车位有限；建议早到</td>
+<td class="money">待现场确认（依据：山野开放，未见公示收费）</td>
+<td class="tk">免费（全天开放，无大门票）</td>
+<td class="op">全天开放；冬季森林防火期内严禁野外用火，海岛大风天气注意林间明火<span class="note2027">元旦可去；跨海大桥冬季注意大风封道预报，海边风大保暖，登山口步行接驳较长</span></td>
+<td class="sh">无：无景交，公交站点到登山口仍有较长步行段</td>
+<td class="tr"><span class="t-no">不可</span><br>不可：地铁6号线→机场大巴舟山线/宁波转大巴至新城客运站，再换公交至临城后步行5km以上到登山口，全程7h+；建议自驾经跨海大桥</td>
+<td class="th">舟山定海临城街道黄杨尖登山口</td>
+<td class="hk"><span class="v">6.0 km</span><span class="note">临城登山口→步道/盘山公路上黄杨尖峰顶，原路往返，累计爬升约400m，2—3小时</span></td>
+<td class="rm">海拔503.6m取自定海区政府自然地理公开口径；舟山群岛最高峰为桃花岛对峙山（安期峰）544.4m，需渡海、景区门票，列为备选未纳入。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="0" data-bus="0">
+<td class="c-idx">45</td>
+<td class="nm"><span class="n">午潮山</span><span class="r">杭州·西湖区（西湖/余杭/富阳交界）</span><span class="a">别名：五朝山</span></td>
+<td class="alt"><span class="v">494.7<small>m</small></span><div class="bar"><i style="width:25%"></i></div></td>
+<td class="dist near"><span class="km">16.0<small>km</small></span><span class="mn">驾车约 32 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">城市森林次生常绿阔叶林，怪石林泉、白龙潭与午潮亭，负氧离子高，三界碑处可眺钱江，山脊视野开阔</td>
+<td class="szn">4–5月、10–11月春秋最佳；冬季阴冷潮湿，寒潮后石阶结冰路滑</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>第二公墓停车场；落石多、山路禁止自驾上山，车位有限</td>
+<td class="money">免费（第二公墓停车，以现场为准）</td>
+<td class="tk">免费（午潮山国家森林公园开放式）</td>
+<td class="op">开放；森林公园游步道；第二公墓侧入口有值守，是否需登记以现场要求为准；11月1日—次年4月30日防火期禁野外用火；寒潮结冰注意防滑<span class="note2027">元旦防火期内严禁烟火；入口需现场登记预约，雪后山路结冰，不建议贸然登顶</span></td>
+<td class="sh">无，需自驾或地铁至登山口</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线4站至银湖站B口，步行约1km换596路12站至午潮山北站，再步行约617m，约1小时14分</td>
+<td class="th">第二公墓上山点（石马地铁站方向，和漫巷）</td>
+<td class="hk"><span class="v">9.8 km</span><span class="note">第二公墓→惨案遗址→山脊线→午潮亭→野路下撤环线，全程约9.8km，爬升约400m，4.5–5.5小时</span></td>
+<td class="rm">表格记距离15km、往返8km；实测驾车16.0km，环线约9.8km；海拔494.7米（省林业局口径497米）；入口值守与登记要求未见官方徒步规定，以现场为准；山路不允许自驾上山</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="0" data-bus="0">
+<td class="c-idx">46</td>
+<td class="nm"><span class="n">会稽山·香炉峰</span><span class="r">绍兴·越城区</span><span class="a">别名：宛委山、天柱山、石匠山、玉笥山</span></td>
+<td class="alt"><span class="v">354.7<small>m</small></span><div class="bar"><i style="width:18%"></i></div></td>
+<td class="dist near"><span class="km">82.2<small>km</small></span><span class="mn">驾车约 72 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">炉峰禅寺依山而建，1508级石阶登顶俯瞰绍兴城，寺观人文与山景相映，雪后殿宇银装素裹</td>
+<td class="szn">3–5月、10–11月登山舒适；冬季可看雪景，元旦人少偏冷</td>
+<td class="pk"><span class="pill p-mid">一般</span><br>大禹陵景区停车场，车位有限，香期及节假日较紧张</td>
+<td class="money">待现场确认（依据：大禹陵景区停车场现场公示）</td>
+<td class="tk">香炉峰单独登山票15元（含电瓶车）；大禹陵联票60元（含大禹陵、百鸟苑、香炉峰），半价30元</td>
+<td class="op">香炉峰山道全年05:00–17:00；大禹陵片区8:00–17:00（16:30停止售票）；农历除夕至初一香期票价另计<span class="note2027">元旦正常开放；山道石阶湿滑注意防滑，香期安排以现场公告为准</span></td>
+<td class="sh">无登山索道；景区电瓶车含在15元登山票内</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→长河换5号线→姑娘桥换绍兴1号线至城南大道站C口，换D0007路6站至大禹陵站，约2小时34分</td>
+<td class="th">大禹陵景区香炉峰北侧登山道（炉峰禅寺山道）</td>
+<td class="hk"><span class="v">3.0 km</span><span class="note">大禹陵北侧登山道→1508级石阶→炉峰禅寺/香炉峰顶原路往返，全程约3km，爬升约300m，1.5–2.5小时</span></td>
+<td class="rm">表格记距离84km、往返3km；实测驾车82.2km；海拔按炉峰禅寺官网354.7米（百科及表格记354米）；15元为香炉峰单独登山票含电瓶车，60元为大禹陵联票含香炉峰，二者为两套购票口径。</td>
+</tr><tr data-near="1" data-free="1" data-shuttle="1" data-bus="1">
+<td class="c-idx">47</td>
+<td class="nm"><span class="n">北高峰</span><span class="r">杭州·西湖区</span></td>
+<td class="alt"><span class="v">314.0<small>m</small></span><div class="bar"><i style="width:16%"></i></div></td>
+<td class="dist near"><span class="km">15.0<small>km</small></span><span class="mn">驾车约 22 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">灵隐寺坐山，山顶灵顺寺（天下第一财神庙），远眺西湖与西溪群山；山脊石阶林木葱郁，南北两侧登山道连通。</td>
+<td class="szn">全年可登；春秋登山最舒适，冬季晴朗日视野好；元旦祈福人流极大。</td>
+<td class="pk"><span class="pill p-full">极紧张</span><br>灵隐、法华寺周边停车位极少，元旦一位难求，强烈建议地铁+步行，勿自驾</td>
+<td class="money">待现场确认（依据：灵隐景区周边周末停车一位难求，见杭州日报/潮新闻2026-11报道）</td>
+<td class="tk">免费（灵隐飞来峰景区2025-12-01起免票，需实名分时预约）；灵顺寺香花券8元/人；索道上行30元、下行20元</td>
+<td class="op">正常开放；灵顺寺7:00—17:00，索道7:30—16:00；节假日步道单循环，需排队<span class="note2027">元旦人流极大，索道排队超1h；灵隐需预约，建议早出发错峰</span></td>
+<td class="sh">有：北高峰索道（三丘田/灵隐侧），上30元/下20元；无公交接驳登山口</td>
+<td class="tr"><span class="t-ok">可</span><br>地铁3号线东岳站D1口步行1.9km至法华寺，约1h35min</td>
+<td class="th">西湖区法华寺（东岳社区一侧）</td>
+<td class="hk"><span class="v">4.5 km</span><span class="note">法华寺—北高峰—灵隐环线约4.5km，爬升约200m，2—2.5h</span></td>
+<td class="rm">表记314，细值313.7（西湖区政府），两者一致。</td>
+</tr><tr data-near="1" data-free="0" data-shuttle="1" data-bus="0">
+<td class="c-idx">48</td>
+<td class="nm"><span class="n">超山</span><span class="r">杭州·临平区</span><span class="a">别名：超山梅园</span></td>
+<td class="alt"><span class="v">265.0<small>m</small></span><div class="bar"><i style="width:13%"></i></div></td>
+<td class="dist near"><span class="km">50.8<small>km</small></span><span class="mn">驾车约 49 分钟</span><span class="badge">100km 内</span></td>
+<td class="sc">江南探梅胜地，唐梅宋梅古梅群，初冬水杉红枫层林尽染，另有5亿年寒武纪地质遗迹与海云洞</td>
+<td class="szn">2–3月梅花季最佳；12月–1月初冬看水杉红枫，元旦无梅但彩叶尚可</td>
+<td class="pk"><span class="pill p-tight">较紧张</span><br>东一门/东园及文创园停车场多区域，梅花季极紧张，元旦非旺季车位一般</td>
+<td class="money">小车3元/小时（30分钟免费；20:00–次日8:00 5元/辆/次），节假日不另加价</td>
+<td class="tk">东园、北园收费区优惠票40元、半价25元；环山区域、掌山芳菲等外围免费；梅花季过后杭州市民免费入园（以现场为准）</td>
+<td class="op">开放；8:00–17:00（16:30停止售票）；环山观光车8:30–17:00运营，一圈约30分钟<span class="note2027">元旦正常开放；彩叶尾声，外围环山免费可步行，观光车按现场班次运行</span></td>
+<td class="sh">有：环山观光车单程10元/人，全程约9km（非必须）</td>
+<td class="tr"><span class="t-mid">一般</span><br>一般：地铁6号线→三堡换9号线至临平站E口，换486路8站→望梅路星辰路口换419路7站至跌马桥站，步行约1.6km，约2小时42分</td>
+<td class="th">超山东一门（东园）登山口</td>
+<td class="hk"><span class="v">3.5 km</span><span class="note">东一门→大明堂→唐梅宋梅→东园登山环线，全程约3.5km，爬升约150m，2–2.5小时</span></td>
+<td class="rm">表格记距离48km、往返4km；实测驾车50.8km（差2.8km，登山口与路线不同）；登山环线按东园线3.5km；东园/北园收费、环山外围免费两套边界已注明。</td>
+</tr><tr class="empty-row" id="emptyRow" style="display:none"><td colspan="15">当前筛选条件下暂无符合的山峰</td></tr></tbody></table></div>
+<div class="rec"><div class="h">RECOMMENDATION · 2027 元旦</div><p>100km 内首选径山（59km、古道免费、往返 4km、山顶有寺可避风补给）和如意尖（8.5km、全程免费、西湖区最高峰）；想走强度就龙门山·杏梅尖（46km、环线 13km 爬升约 1000m）。观音尖、窑头山、大仙顶主峰段为野线/野登，冬季结冰、风大且部分林道可能临时封控，元旦不建议新手单人前往；莫干山景交停运需步行；超山元旦梅花未到盛期，可留到 2 月再去。</p></div>
+<div class="notes"><h3>口径与提示</h3><ol><li>距离为「美院象山」站到表中“登山口”的驾车实测里程（2026-12-30 路线规划），非直线距离；红色＝小于 100km。同一座山不同登山口里程差别很大（雁荡 291/302km、四明山 148/160km），表中取备注列标注的那个入口。</li><li>徒步往返从登山口起算，标明原路或环线、累计爬升与耗时，不含索道、景交、摆渡段。</li><li>门票与停车费为 2025—2026 年公开信息（景区官网/官方公众号/购票平台）；元旦可能加价、限流或临时闭园，出发前一天务必复核。</li><li>海拔按官方/测绘口径保留一位小数；与飞书表整数口径的差异（如 758 与 719、1194 与 1194.6）已在备注列逐条注明。</li><li>表内状态分三类：景区开放（售票/景交）、野线开放（自助徒步、安全自负）、保护区禁登/封闭；清凉峰、大盘山主峰禁止攀登，表中对应合法开放片区（十门峡、花溪）；千顷山/千亩田属清凉峰核心区，法律禁入，未收录。</li><li>保护区范围内的野线（桐杭岗、大仙顶主峰段等）活动受管制，寒潮、雨雪冰冻期可能临时交通管控，不视为完全开放的常规野山。</li></ol></div>
+<div class="gapbox"><h3>覆盖性与未收录说明</h3><ul><li>v2 旧未收录：赤豆洋（安吉，未开发野山、无成熟步道）、临安千顷山/千亩田（清凉峰核心区，2025-11 起法律禁入）、普陀山佛顶山（291m，渡海宗教景区+船票，非徒步型）、平湖九龙山（161m 低丘）、海宁高阳山（251.6m，嘉兴最高但不足 300m）；舟山桃花岛对峙山/安期峰（544.4m）步道可登顶，但需渡海+45 元门票、元旦班次受限，列为备选未正式收录。</li><li>桐庐大奇山景区本身仅峡谷游步道、无登顶线；自后山方向穿越至观音尖的野线已单列为“观音尖”条目，两者不是同一条线，勿混为一条景区游步道。</li><li>本轮二次排查不纳入 6 座：金紫尖（淳安 1450.8m，生态保护区未开发、仅绳索辅助原始山路，无成熟步道与正规入口）；大雷山（天台/临海/仙居 1229.4m，官方明确非开放景区、路口设警示牌，野线多次学生失温被困救援）；上山头（景宁 1689.1m，公益林野峰、无完整登顶道，处百山祖国家公园候选区边缘、准入口径不明）；巾子峰（庆元 1561.0m，景区仅峡谷绿道/飞瀑游步道，公开攻略明确不能登顶）；大龙岗（江山 1500.3m，位于仙霞岭省级自然保护区内，禁入攀登穿越）；水门尖（衢江 1452.6m，天脊龙门仅峡谷绝壁栈道，主峰登顶为豹 C 野线、无正规入口，多次驴友被困）。</li><li>地市覆盖：杭州 17、丽水 8、金华 5、绍兴 4、温州 3、湖州 3、衢州 3、台州 3、宁波 1、舟山 1；嘉兴全域无 ≥300m 可登顶山峰。</li></ul></div>
+<div class="appendix"><h3>资料来源（逐座可查）</h3><details><summary>黄茅尖（龙泉山） · 丽水·龙泉市（1929.0m · 388.1km）</summary><ul><li>海拔/概况：<a href="https://www.lishui.gov.cn/art/2024/5/24/art_1229440609_57360619.html" target="_blank" rel="noopener">国家AAAA级旅游景区——龙泉山旅游度假区（丽水市政府）</a>（2026-12-30）</li><li>门票：<a href="https://www.lsnews.com.cn/news/geo/e/wl-jq-008.html" target="_blank" rel="noopener">龙泉凤阳山&amp;溪头片区（丽水网，2026-09更新票价）</a>（2026-12-30）</li><li>索道/景交/停车：<a href="https://m.flight.qunar.com/shark/active/cc16868c594f193f4d7f198d810db018?channel=touch&amp;sightId=1162401348" target="_blank" rel="noopener">龙泉山旅游区门票与索道、景交车参考（去哪儿）</a>（2026-12-30）</li><li>开放状态：<a href="http://lyj.lishui.gov.cn/art/2022/8/24/art_1229657276_360.html" target="_blank" rel="noopener">百山祖国家公园百山祖园区·凤阳山景区开放与票价（丽水市林业局）</a>（2026-12-30）</li><li>节假日套票：<a href="https://view.inews.qq.com/k/20260210A05PCH00?no-redirect=1" target="_blank" rel="noopener">龙泉喊你过大年·景区开放时间与套票（龙泉旅游，腾讯网转载）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→龙泉山景区）</a>（2026-12-30）</li></ul></details><details><summary>百山祖 · 丽水·庆元县（1856.7m · 461.6km）</summary><ul><li>开放/封闭/步道：<a href="https://you.ctrip.com/sight/qingyuan2248/17297.html" target="_blank" rel="noopener">庆元百山祖景区游玩攻略（携程，2026-12更新）</a>（2026-12-30）</li><li>门票/景交/停车：<a href="http://lyj.lishui.gov.cn/art/2022/8/24/art_1229657276_360.html" target="_blank" rel="noopener">钱江源—百山祖国家公园百山祖园区旅游信息（丽水市林业局）</a>（2026-12-30）</li><li>门票套票：<a href="https://m.map.360.cn/site/detail/ff9a3e3e75412eda" target="_blank" rel="noopener">百山祖自然风景保护区门票与观光车（360地图）</a>（2026-12-30）</li><li>海拔/概况：<a href="https://tidenews.com.cn/tmh_news.html?id=6ab1d698898fe40001a99f31" target="_blank" rel="noopener">百山探幽·庆元秋季线路（潮新闻）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→百山祖景区游客中心）</a>（2026-12-30）</li></ul></details><details><summary>清凉峰 · 杭州·临安区（1787.4m · 138.4km）</summary><ul><li>开放状态：<a href="https://m.thepaper.cn/newsDetail_forward_31893239" target="_blank" rel="noopener">关于禁止穿越清凉峰保护区核心区告知书（澎湃新闻·政务）</a>（2025-11-04）</li><li>海拔：<a href="https://ls.hangzhou.gov.cn/col/col1229700904/art/2026/art_315f350f1c1b72da47e29d57eec9d2de.html" target="_blank" rel="noopener">杭州市林业水利局：清凉峰保护区生态环境保护成效（主峰1787.4米）</a>（2026-08）</li><li>门票：<a href="https://touch.piao.qunar.com/touch/detail_2855643333.html" target="_blank" rel="noopener">去哪儿网：十门峡景区门票预订（龙门68元/套票105元）</a>（2026-12-30）</li><li>开放状态：<a href="https://you.ctrip.com/sight/hangzhou14/135847.html" target="_blank" rel="noopener">携程攻略：杭州十门峡景区开放时间（08:00-16:30）</a>（2026-12-24）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山站→十门峡龙门景区）</a>（2026-12-30）</li></ul></details><details><summary>九龙山（遂昌） · 丽水·遂昌县（1724.0m · 296.8km）</summary><ul><li>海拔/开放/地址：<a href="http://lyj.lishui.gov.cn/art/2022/7/27/art_1229657276_232.html" target="_blank" rel="noopener">浙江九龙山国家级自然保护区（丽水市林业局）</a>（2026-12-30）</li><li>预约/路线/时长：<a href="http://lyj.zj.gov.cn/art/2025/1/8/art_1277855_59091800.html" target="_blank" rel="noopener">生态高地 秘境九龙——游遂昌九龙山国家级自然保护区（浙江省林业局，2025-01）</a>（2026-12-30）</li><li>海拔/概况：<a href="https://www.suichang.gov.cn/col/col1229387983/art/2026/art_dbfec91d3cc64b3eaca19c1ceda43dbc.html" target="_blank" rel="noopener">山水胜境黄沙腰（遂昌县人民政府，2026-08）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→九龙山国家级自然保护区）</a>（2026-12-30）</li></ul></details><details><summary>披云山 · 丽水·龙泉市（1680.0m · 330.0km）</summary><ul><li>海拔/概况：<a href="https://www.lishui.gov.cn/art/2021/11/30/art_1229440609_57329145.html" target="_blank" rel="noopener">披云山（丽水市政府：海拔1680m，仙霞岭山脉）</a>（2026-12-30）</li><li>停车/步道：<a href="https://m.sohu.com/a/1105156976_123013714/" target="_blank" rel="noopener">十寻丽水点位之披云山（搜狐：不收门票、游客中心、生态停车场、改造游步道、车到1400m）</a>（2026-12-30）</li><li>开放/基建：<a href="https://www.longquan.gov.cn/col/col1229426307/art/2025/art_805a8e69baad025b3d526f447735efbe.html" target="_blank" rel="noopener">龙泉市披云山景区配套基础设施建设项目（一期）项目解读（龙泉市政府：游步道环线提升新建）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→龙泉宝溪乡高山村披云山景区）</a>（2026-12-30）</li></ul></details><details><summary>白马山 · 丽水·遂昌县（1621.4m · 245.3km）</summary><ul><li>门票/开放/海拔：<a href="http://lyj.lishui.gov.cn/art/2022/7/26/art_1229657276_286.html" target="_blank" rel="noopener">遂昌国家森林公园（丽水市林业局：白马山景区免费开放、全年、主峰1621.4m）</a>（2026-12-30）</li><li>徒步路线：<a href="https://m.thepaper.cn/newsDetail_forward_24836138" target="_blank" rel="noopener">秋游丽水：在遂昌古道中找寻松弛感（澎湃：白马山庄—古道—防火道—山顶10km环线、爬升600m）</a>（2026-12-30）</li><li>冬季提示：<a href="http://news.qq.com/rain/a/20261221A0GE0500" target="_blank" rel="noopener">雪落白马山，遂昌把冬天写成一首诗（腾讯新闻：2026-12降雪，关注开放信息与防滑）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→遂昌白马山森林公园）</a>（2026-12-30）</li></ul></details><details><summary>乌岩岭·白云尖 · 温州·泰顺县（1611.3m · 366.1km）</summary><ul><li>门票/开放时间：<a href="https://tidenews.com.cn/tmh_news.html?id=6a0c47355944a20001e91312" target="_blank" rel="noopener">开了！温州第一高峰杜鹃花（潮新闻，2026-05）</a>（2026-12-30）</li><li>开放/预约：<a href="http://www.ts.gov.cn/col/col1229660229/art/2026/art_c2d57a9badb04192afdab21e78c56338.html" target="_blank" rel="noopener">泰顺这两个地方全省推荐（泰顺县人民政府，2026-04）</a>（2026-12-30）</li><li>步道/里程/停车/海拔：<a href="https://www.163.com/dy/article/IJSVENC60544AW5X.html" target="_blank" rel="noopener">登“温州珠峰”白云尖（网易转载温州古道游记，海拔1611.3m）</a>（2026-12-30）</li><li>停车/车位：<a href="https://m.ly.com/scenery/booknotice_1438.html" target="_blank" rel="noopener">泰顺乌岩岭停车场预订须知（同程旅行）</a>（2026-12-30）</li><li>元旦活动：<a href="https://finance.sina.com.cn/wm/2026-12-30/doc-inkfwunk5193881.shtml" target="_blank" rel="noopener">元旦来泰顺怎么玩·乌岩岭免票活动（新浪财经，2026-12-30）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→乌岩岭景区）</a>（2026-12-30）</li></ul></details><details><summary>龙王山（黄浦江源） · 湖州·安吉县（1587.4m · 142.9km）</summary><ul><li>海拔：<a href="https://www.huzhou.gov.cn/col/col1229213508/art/2013/art_1732632685.html" target="_blank" rel="noopener">湖州市人民政府：黄浦江源龙王山（主峰1587.4米，浙北第一高峰）</a>（2013-06-20）</li><li>门票：<a href="https://touch.piao.qunar.com/touch/detail_6393.html" target="_blank" rel="noopener">去哪儿网：安吉龙王山风景区成人票58元</a>（2026-12-28）</li><li>停车/徒步：<a href="https://www.8264.com/youji/5763568.html" target="_blank" rel="noopener">8264户外：龙王山环线徒步（停车20元/天，环线约13km）</a>（2026-05-08）</li><li>开放状态：<a href="http://feng.ifeng.com/c/8yscr965nTR" target="_blank" rel="noopener">凤凰网：浙北最高峰龙王山今冬初雪，未见大范围封山</a>（2026-12-15）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山站→安吉龙王山景区）</a>（2026-12-30）</li></ul></details><details><summary>牛头山（武义） · 金华·武义县（1560.2m · 242.0km）</summary><ul><li>门票：<a href="https://touch.piao.qunar.com/touch/detail.htm?id=3582347135" target="_blank" rel="noopener">牛头山国家森林公园门票政策（去哪儿/官方旧批复）</a>（2026-12-30）</li><li>开放状态：<a href="https://m.ly.com/scenery/booknotice_25007.html" target="_blank" rel="noopener">同程预订须知：冬令时08:00-17:00</a>（2026-11-08）</li><li>海拔：<a href="http://wglyj.jinhua.gov.cn/art/2021/7/23/art_1229485174_58917908.html" target="_blank" rel="noopener">金华市文广旅游局：牛头山主峰海拔1560.2米</a>（2021-07-23）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→牛头山游客中心，驾车242.0km/197min）</a>（2026-12-30）</li><li>徒步：<a href="https://live.16fan.com/info/537674.html" target="_blank" rel="noopener">十六番游记：上下山7.8km、爬升363m、约3小时</a>（2024-02-18）</li></ul></details><details><summary>太子尖 · 杭州·临安区（1557.0m · 151.0km）</summary><ul><li>门票/预约：<a href="https://www.linan.gov.cn/col/col1229288645/art/2026/art_19a4f1de672c4815a3ed79f156121dd5.html" target="_blank" rel="noopener">临安区政府答复：太子尖实名预约、限流2000人、卫生费10元/人次</a>（2026-07-03）</li><li>开放状态：<a href="https://wgly.hangzhou.gov.cn/cn/xwdt/art/2026/art_fe3c05cd6cc7487cbbe44fed76738df3.html" target="_blank" rel="noopener">杭州市文广旅游局：太子尖重新开放预约新规</a>（2026-01-16）</li><li>冰冻暂停：<a href="http://m.toutiao.com/group/7720924866051850795/" target="_blank" rel="noopener">今日头条：临安太子尖暂停预约及游览公告（2026-12-19）</a>（2026-12-19）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→太子尖驿站，驾车151.0km/138min）</a>（2026-12-30）</li><li>徒步：<a href="http://hznews.hangzhou.com.cn/chengshi/content/2026-01/11/content_9160075.htm" target="_blank" rel="noopener">杭州新闻中心：驿站至观景台单程约1.2km、30–40分钟</a>（2026-01-11）</li></ul></details><details><summary>磨心尖 · 杭州·淳安县（1523.0m · 205.0km）</summary><ul><li>海拔/入口：<a href="http://www.qdhnews.com.cn/news/content/2020-12/11/content_9153837.html" target="_blank" rel="noopener">千岛湖新闻网：磨心尖（海拔1523米，官川村登临）</a>（2020-12-11）</li><li>入口：<a href="https://www.meipian.cn/5jeym544" target="_blank" rel="noopener">美篇：淳安最高峰磨心尖（官川村曲源头登山口）</a>（2026-01-18）</li><li>徒步轨迹：<a href="https://www.2bulu.com/mc/community/detail?id=75761302" target="_blank" rel="noopener">两步路：磨心尖白石尖穿越（曲源沟3km、登顶爬升近600m）</a>（2023-11-07）</li><li>路况/耗时：<a href="https://m.8264.com/thread-5746981-1.html" target="_blank" rel="noopener">8264户外：磨心尖爬后记（上山约4h、下山约4.5h，乱石岗野路）</a>（2025-05-07）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山站→淳安官川村曲源头）</a>（2026-12-30）</li></ul></details><details><summary>敕木山 · 丽水·景宁畲族自治县（1519.0m · 350.3km）</summary><ul><li>路线/停车：<a href="https://tidenews.com.cn/tmh_news.html?id=6b276d0567348e00012af529" target="_blank" rel="noopener">冬季景宁敕木山怎么玩：雾凇雪景、徒步路线与观赏攻略（潮新闻2026-12-20：停车场出发、轻松线25分钟、大环线约12km）</a>（2026-12-30）</li><li>公园归属：<a href="http://lyj.zj.gov.cn/art/2023/6/15/art_1277859_59053509.html" target="_blank" rel="noopener">神山敕木山 康养草鱼塘——浙江畲乡草鱼塘国家森林公园（浙江省林业局）</a>（2026-12-30）</li><li>防火道：<a href="https://m.thepaper.cn/newsDetail_forward_22352184" target="_blank" rel="noopener">去登山吧！从敕木山最美防火道开始（澎湃新闻）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→景宁草鱼塘森林公园敕木山停车场）</a>（2026-12-30）</li></ul></details><details><summary>西天目山·仙人顶 · 杭州·临安区（1506.0m · 85.2km）</summary><ul><li>门票/停车/开放：<a href="https://tidenews.com.cn/tmh_news.html?id=6b07e57e2897a000019a8278" target="_blank" rel="noopener">潮新闻：临安天目山游玩指南（门票约110元、景交40元、停车10元/天、冬令时）</a>（2026-11-26）</li><li>开放状态：<a href="https://sight.qunar.com/3687458344" target="_blank" rel="noopener">去哪儿：天目山自然保护区开放时间（冬令时08:30-16:00）</a>（2026-08-22）</li><li>海拔/雾凇：<a href="https://tidenews.com.cn/news.html?id=3609693" target="_blank" rel="noopener">潮新闻：天目山仙人顶海拔1506米出现雾凇奇观</a>（2026-11-09）</li><li>景交价格：<a href="https://m.ctrip.com/webapp/you/community/detail?articleId=405616569" target="_blank" rel="noopener">携程笔记：西天目景交车上下山40元、单程20元</a>（2026-11-11）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山站→天目山风景区游客中心）</a>（2026-12-30）</li></ul></details><details><summary>桐杭岗 · 湖州·安吉县（1506.0m · 110.9km）</summary><ul><li>海拔/徒步：<a href="https://tidenews.com.cn/news.html?id=3340778" target="_blank" rel="noopener">潮新闻：晚潮｜桐杭岗今冬第一场大雪（海拔1506米；北线12km环线爬升超1000m，南线泥岭哨卡6km小环线爬升约400m）</a>（2026-01-05）</li><li>徒步佐证：<a href="https://www.sohu.com/a/1116665337_122743526" target="_blank" rel="noopener">搜狐：新手也能走山脊？江浙沪8条赏雪线难度对照（桐杭岗约1506m，两线里程爬升）</a>（2026-12-18）</li><li>保护区属性：<a href="https://www.meipian.cn/5rrlfts9" target="_blank" rel="noopener">美篇：桐杭岗野趣（属天目山国家级自然保护区范围，非传统景区）</a>（2026-12-12）</li><li>封闭情况：<a href="https://www.8264.com/youji/5717496-2.html" target="_blank" rel="noopener">8264户外：穿越天目七尖游记（千亩田沼泽划为自然保护区，去桐杭岗近道被护栏封闭、路口有人看守）</a>（2023-11-28）</li><li>临时管控：<a href="https://finance.sina.com.cn/wm/2026-12-18/doc-inkeqcvf5966743.shtml.md" target="_blank" rel="noopener">新浪财经：冰雪恶劣天气道路交通管控通告（2026-12-18起天目山保护区西关至龙峰尖区域临时交通管控）</a>（2026-12-18）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→安吉云起山居，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>大洋山（缙云） · 丽水·缙云县（1500.6m · 266.2km）</summary><ul><li>免票/开放/交通/雾凇/路线：<a href="http://www.jinyun.gov.cn/col/col1229365849/art/2026/art_81b88d75c2b940f19246958044bbbc5d.html" target="_blank" rel="noopener">雾凇为约、云海作序：缙云大洋山观赏安排（缙云县人民政府，2026-12-29）</a>（2026-12-30）</li><li>森林公园概况：<a href="http://lyj.lishui.gov.cn/art/2022/7/26/art_1229657276_200.html" target="_blank" rel="noopener">缙云大洋山省级森林公园（丽水市林业局）</a>（2026-12-30）</li><li>海拔/登顶轨迹：<a href="https://www.2bulu.com/mc/community/detail?id=75798117" target="_blank" rel="noopener">缙云第一高峰（大洋山）登顶轨迹（两步路户外网）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→缙云大洋山景区）</a>（2026-12-30）</li></ul></details><details><summary>大明山 · 杭州·临安区（1489.9m · 125.1km）</summary><ul><li>开放/滑雪：<a href="http://hz.bendibao.com/xiuxian/20261224/174340.shtm" target="_blank" rel="noopener">杭州本地宝：2026大明山万松岭滑雪场指南（12月23日开滑、08:00-17:00）</a>（2026-12-24）</li><li>门票：<a href="https://touch.piao.qunar.com/touch/detail_103139723.html" target="_blank" rel="noopener">去哪儿网：浙江大明山地质公园门票+景区巴士25元</a>（2026-12-28）</li><li>停车：<a href="https://you.ctrip.com/sight/queenstown684/4140-dianpingCategory2-p5.html" target="_blank" rel="noopener">携程攻略：大明山停车场小车3元/小时、36元/天封顶，库位约1000</a>（2026-11-10）</li><li>索道价格：<a href="https://weitoutiao.zjurl.cn/rogue/topic_share/?concern_id=1629763848821772&amp;prevent_activate=1" target="_blank" rel="noopener">微头条用户实拍：大明山索道单程80元、往返160元</a>（2026-12-26）</li><li>开放状态：<a href="https://m.weibo.cn/detail/5375954530602892" target="_blank" rel="noopener">杭州发布微博：大明山索道2026-12-14临时停运半天检修公告</a>（2026-12-14）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山站→大明山风景区游客中心）</a>（2026-12-30）</li></ul></details><details><summary>东天目·大仙顶 · 杭州·临安区（1479.0m · 73.0km）</summary><ul><li>开放时间/门票/缆车：<a href="https://you.ctrip.com/sight/hangzhou14/74723.html" target="_blank" rel="noopener">携程攻略：杭州东天目山景区（冬令08:00-16:30；门票原价110+景交30；缆车上行40下行30）</a>（2026-08-11）</li><li>门票：<a href="https://touch.piao.qunar.com/touch/productdetail.htm?productId=1447880201" target="_blank" rel="noopener">去哪儿网：东天目山景区门票（含观光费成人票100元）</a>（2026-11-27）</li><li>徒步轨迹/停车：<a href="https://www.sina.cn/media/1443774437" target="_blank" rel="noopener">新浪户外游记：东天目古道环线登顶大仙顶（全程13km、爬升1239m、6h；东门停车20元/天）</a>（2026-12-29）</li><li>海拔/风险：<a href="https://alumni.fudan.edu.cn/02/f9/c14596a787193/page.htm" target="_blank" rel="noopener">复旦大学校友会：东天目山大环线徒步（大仙峰官方标注1468m、手机实测1488.3m；“前方悬崖 行人止步”警示）</a>（2026-07-12）</li><li>海拔佐证：<a href="https://www.meipian.cn/5s69b7xm" target="_blank" rel="noopener">美篇：东天目古道～大仙顶环线（大仙顶海拔1479米，东天目山最高峰）</a>（2026-12-28）</li><li>保护区属性：<a href="http://www.linan.gov.cn/art/2017/7/21/art_1366297_11334504.html" target="_blank" rel="noopener">杭州市临安区人民政府：东天目山（属省级自然保护区）</a>（2017-07-21）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→东天目山-东门，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>白石尖 · 衢州·开化县（1453.7m · 234.3km）</summary><ul><li>海拔/步道：<a href="https://www.kaihua.gov.cn/art/2025/1/8/art_1346201_59042821.html" target="_blank" rel="noopener">开化县人民政府·2025浙皖赣环浙步道登山赛（白石尖1453.7m、林源村起点）</a>（2026-12-30）</li><li>海拔/赛事：<a href="https://zjtyol.zjol.com.cn/tyjsb/202501/t20250108_30760944.shtml" target="_blank" rel="noopener">浙江体育在线·登山爱好者在开化（白石尖为开化第一高峰）</a>（2026-12-30）</li><li>徒步路线/登山口：<a href="https://www.meipian.cn/5ao3lnrx" target="_blank" rel="noopener">美篇·白石尖登游记（林源村驻车、水泥路4.4km上山）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→林源村，驾车234.3km/165min）</a>（2026-12-30）</li></ul></details><details><summary>桃源尖 · 丽水·遂昌县（龙游/衢江交界）（1438.0m · 248.8km）</summary><ul><li>古道：<a href="http://lyj.lishui.gov.cn/art/2022/8/1/art_1229657290_264.html" target="_blank" rel="noopener">十里杜鹃古道（浙江省十大经典古道：遂昌桃源村—桃源尖—六春湖，丽水市林业局）</a>（2026-12-30）</li><li>登顶/海拔：<a href="https://view.inews.qq.com/k/20210422A02C8X00" target="_blank" rel="noopener">杜鹃花欣赏胜地，桃源尖、六春湖（腾讯网：桃源村步道约1小时登顶；桃源尖海拔1438m）</a>（2026-12-30）</li><li>索道价格：<a href="http://m.toutiao.com/group/7720159339654152755/" target="_blank" rel="noopener">上海人周末追雾凇，别都挤大明山（今日头条：六春湖景区免门票、索道往返约200元）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→遂昌高坪乡桃源自然村）</a>（2026-12-30）</li></ul></details><details><summary>白菊花尖 · 衢州·常山县（1395.0m · 209.4km）</summary><ul><li>海拔/赛事：<a href="https://qzrb.qz828.com/h5/html5/2026-04/30/content_15613_3392335.htm" target="_blank" rel="noopener">到东案乡，游古村落登山吸氧（衢州日报：白菊花尖海拔1395m、环浙步道登山赛）</a>（2026-12-30）</li><li>门票/开放：<a href="https://www.gtylx.com/scenic/n/1955" target="_blank" rel="noopener">梅树底景区门票与开放时间（跟团游攻略：成人票50元、08:00-16:30、11.1—3.31免首道门票）</a>（2026-12-30）</li><li>免票政策：<a href="http://zjnews.zjol.com.cn/zjnews/202611/t20261101_32001093.shtml" target="_blank" rel="noopener">“全球免费游衢州”再启动：14个核心景区免费（浙江在线，2026-11-01）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→常山梅树底风景区）</a>（2026-12-30）</li></ul></details><details><summary>括苍山·米筛浪 · 台州·临海市（1382.6m · 228.4km）</summary><ul><li>海拔/开放：<a href="http://lyj.zj.gov.cn/art/2020/5/22/art_1229051677_43290406.html" target="_blank" rel="noopener">括苍山国家森林公园（浙江省林业局）</a>（2020-05-22）</li><li>海拔：<a href="http://tzsz.zjtz.gov.cn/art/2023/4/19/art_1229142710_58905188.html" target="_blank" rel="noopener">《括苍山临海志》出版发行（台州史志，米筛浪1382.6米）</a>（2023-04-19）</li><li>徒步线路：<a href="http://www.tzsports.net/art/2025/1/7/art_1229041038_58921274.html" target="_blank" rel="noopener">环浙步道括苍云径挑战赛：黄石坦环线10.5km爬升880m（台州市体育事业发展中心）</a>（2025-01-07）</li><li>冬季管制：<a href="https://www.163.com/dy/article/LEI4B14T051494GR.html" target="_blank" rel="noopener">台州看雪注意：括苍山上山道路封道（网易转台州交通广播）</a>（2026-12-19）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→括苍山曙光碑停车场）</a>（2026-12-30）</li></ul></details><details><summary>青梅尖（清明尖） · 金华·磐安县（1314.0m · 193.9km）</summary><ul><li>海拔/概况：<a href="http://zjnews.zjol.com.cn/zjxc/202410/t20241019_30590608.shtml" target="_blank" rel="noopener">浙江宣传·山中观海（青梅尖又名清明尖，磐安第一高峰）</a>（2026-12-30）</li><li>徒步路线：<a href="https://www.2bulu.com/mc/community/detail?id=75499336" target="_blank" rel="noopener">两步路·金华十大高峰之清明尖（滚涛村环线轨迹）</a>（2026-12-30）</li><li>门票/卫生费：<a href="https://m.mafengwo.cn/mweng/wengdetailssr/weng?id=1747846383330708" target="_blank" rel="noopener">马蜂窝·磐安青梅尖露营攻略（免门票、卫生费口径）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→滚涛村，驾车193.9km/163min）</a>（2026-12-30）</li></ul></details><details><summary>大盘尖（1314） · 金华·婺城区/兰溪市（1312.0m · 165.0km）</summary><ul><li>古道/门票：<a href="http://www.shuanglongdong.com/about/scenic/ffd2943361964c5aafa11d3253eed035/" target="_blank" rel="noopener">霞客古道·金华双龙风景旅游区（开放型步道免票、高差300多米）</a>（2026-12-30）</li><li>海拔/概况：<a href="https://view.inews.qq.com/a/20250829A06BKB00" target="_blank" rel="noopener">登顶1314，告白520！浙中浪漫“天花板”（腾讯网：大盘尖海拔1314m）</a>（2026-12-30）</li><li>停车/徒步：<a href="https://www.bilibili.com/video/BV1DiHK6tEY2/" target="_blank" rel="noopener">二刷霞客古道攻略（B站：智者寺停车场10元/辆、全程约15km）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→金华智者寺）</a>（2026-12-30）</li></ul></details><details><summary>神仙居 · 台州·仙居县（1271.0m · 197.8km）</summary><ul><li>门票/开放：<a href="https://www.zjshenxianju.com/pwxx.jhtml" target="_blank" rel="noopener">神仙居景区官方网站·票务信息</a>（2026-12-13）</li><li>海拔：<a href="http://lyj.zj.gov.cn/art/2025/5/19/art_1277855_59098417.html" target="_blank" rel="noopener">人间仙境 自然华章——台州神仙居（浙江省林业局，大青岗1271米）</a>（2025-05-19）</li><li>索道/开放时间：<a href="https://you.ctrip.com/sight/xianju691/16209.html" target="_blank" rel="noopener">仙居神仙居门票/开放时间/索道价格（携程攻略）</a>（2026-12-28）</li><li>接驳车：<a href="http://tz.bendibao.com/tour/20261125/33558.shtm" target="_blank" rel="noopener">神仙居游客中心接驳车线路与票价（台州本地宝）</a>（2026-11-25）</li><li>停车费：<a href="http://www.zjxj.gov.cn/art/2024/9/24/art_1229270659_59014662.html" target="_blank" rel="noopener">关于神仙居旅游度假区停车场收费标准的批复（仙居县政府）</a>（2024-09-24）</li><li>徒步里程：<a href="https://www.2bulu.com/mc/community/detail?id=76034759" target="_blank" rel="noopener">神仙居轻装徒步：南登山步道约3km拔高500m（两步路户外网）</a>（2026-04-21）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→神仙居游客中心）</a>（2026-12-30）</li></ul></details><details><summary>观音尖 · 杭州·桐庐县（1246.5m · 66.5km）</summary><ul><li>海拔/称号：<a href="https://m.baike.com/wiki/%E8%A7%82%E9%9F%B3%E5%B0%96/1633031" target="_blank" rel="noopener">抖音百科：观音尖（桐庐县芦茨乡双源村，海拔1246.5m，龙门山脉最高峰、富春江畔第一高峰）</a>（2023-09-25）</li><li>徒步轨迹：<a href="https://www.2bulu.com/community/gotohuatinfo.htm?id=74148320" target="_blank" rel="noopener">两步路社区：桐庐最高峰观音尖探秘（金牛村→大奇山→雾泥岗→观音尖→红旗林场→白云源，穿越约18km、约8h）</a>（2021-11-30）</li><li>徒步里程/爬升：<a href="https://www.zaixs.com/thread-1270010-1-1.html" target="_blank" rel="noopener">萧内网：劝退线路桐庐龙脊线（GPS轨迹15.40km、累计爬升1066m）</a>（2026-04-13）</li><li>白云源门票：<a href="https://wgly.hangzhou.gov.cn/art/2024/4/8/art_1229733814_58954717.html" target="_blank" rel="noopener">杭州市文化广电旅游局：白云源风景区（8:00—16:00，富春江镇梅树坞，95元/人含观光车票）</a>（2024-04-08）</li><li>大奇山门票：<a href="https://m.ctrip.com/webapp/you/community/detail?articleId=410616865" target="_blank" rel="noopener">携程笔记：桐庐山水古村慢旅行指南（大奇山国家森林公园门票约45元，8:00—17:00）</a>（2026-11-21）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→大奇山国家森林公园，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>大盘山 · 金华·磐安县（1245.0m · 180.3km）</summary><ul><li>海拔/保护区：<a href="http://lyj.zj.gov.cn/art/2014/12/19/art_1277859_4861705.html" target="_blank" rel="noopener">“浙中瑰宝”大盘山（浙江省林业局，主峰1245米国家级自然保护区）</a>（2014-12-19）</li><li>保护区范围：<a href="https://www.panan.gov.cn/col/col1229419864/art/2025/art_809cf7a90ca847928c6dc062283c94a2.html" target="_blank" rel="noopener">阳光下的守护：大盘山保护区生态警务联勤（磐安县政府）</a>（2025-12-12）</li><li>法规依据：<a href="https://www.gov.cn/gongbao/2026/issue_12566/202602/content_7057936.html" target="_blank" rel="noopener">中华人民共和国自然保护区条例（核心区禁止人为活动）</a>（2026-02-20）</li><li>山麓景区：<a href="https://www.panan.gov.cn/col/col1229728624/art/2026/art_5f8eb8a58fbc4527a48ec35275a9bd22.html" target="_blank" rel="noopener">磐安县景区介绍·花溪景区（磐安县文广旅体局）</a>（2026-06-24）</li><li>冬季关闭：<a href="http://finance.sina.cn/2026-12-20/detail-inkeufmy3587682.d.html" target="_blank" rel="noopener">磐安部分涉山涉水景区12月20日起暂时关闭（新浪财经）</a>（2026-12-20）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→磐安县大盘镇）</a>（2026-12-30）</li></ul></details><details><summary>东白山·太白峰 · 金华·东阳市/绍兴·诸暨市交界（1194.6m · 110.0km）</summary><ul><li>徒步/入口：<a href="http://m.jh.bendibao.com/xiuxian/31122.shtm" target="_blank" rel="noopener">金华东白山徒步怎么去（金华本地宝，廖宅登山口往返约6km）</a>（2026-10-21）</li><li>开放线路：<a href="https://www.dongyang.gov.cn/col/col1229162177/art/2026/art_ddb93e76fc3843c9ad72ff93478a1779.html" target="_blank" rel="noopener">周末去哪儿·东白山徒步线（东阳市人民政府）</a>（2026-05-25）</li><li>施工封道：<a href="https://m.thepaper.cn/newsDetail_forward_34650470" target="_blank" rel="noopener">12月8日起东白山核心区路段全幅封闭施工（澎湃新闻·政务）</a>（2026-12-07）</li><li>暂停开放：<a href="https://m.weibo.cn/detail/5377546724050909" target="_blank" rel="noopener">东白山省级风景名胜区暂停开放公告（东阳发布微博）</a>（2026-12-18）</li><li>免费：<a href="http://lyj.zj.gov.cn/art/2020/5/22/art_1229051677_43301072.html" target="_blank" rel="noopener">诸暨东白山省级自然保护区（浙江省林业局，门票免费）</a>（2020-05-22）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→诸暨廖宅村登山口）</a>（2026-12-30）</li></ul></details><details><summary>雁荡山·百岗尖 · 温州·乐清市（1108.0m · 291.0km）</summary><ul><li>海拔/野线：<a href="https://www.163.com/dy/article/H5KV4LBA0544AW5X.html" target="_blank" rel="noopener">风光奇秀的乐清第一高峰百岗尖（网易，海拔1108米登顶石碑）</a>（2022-04-23）</li><li>徒步里程：<a href="https://www.8264.com/youji/5729275.html" target="_blank" rel="noopener">雁荡三绝百岗一尖：大龙湫环线约10km爬升约1000m（8264户外）</a>（2024-06-03）</li><li>线路难度：<a href="https://www.2bulu.com/mc/community/detail?id=76078961" target="_blank" rel="noopener">2026-10雁荡山两日游：三尖为纯野线（两步路户外网）</a>（2026-11-09）</li><li>门票：<a href="https://wz.bendibao.com/xiuxian/20261013/75900.shtm" target="_blank" rel="noopener">温州雁荡山八大景区攻略·大龙湫门票50元（温州本地宝）</a>（2026-10-13）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→雁荡山大龙湫景区）</a>（2026-12-30）</li></ul></details><details><summary>天台山·华顶 · 台州·天台县（1098.0m · 215.6km）</summary><ul><li>门票：<a href="https://www.ttsly.com.cn/pwxx.jhtml" target="_blank" rel="noopener">天台山景区官方网站·票务信息（华顶50元）</a>（2026-12-20）</li><li>开放/线路：<a href="https://tz.bendibao.com/tour/2025327/27868.shtm" target="_blank" rel="noopener">2026天台山华顶国家森林公园游玩全攻略（台州本地宝）</a>（2026-02-12）</li><li>停车费：<a href="https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3221/site/attach/0/a0ed8ebbe04e493fbc607f0726c4b07f.pdf" target="_blank" rel="noopener">天台山旅游集团景区停车场停车收费标准批复（天台县发改局，2025-11-01执行）</a>（2025-10-14）</li><li>接驳车/开放：<a href="https://tzapp.taizhou.com.cn/webDetails/news?id=3791009&amp;tenantId=64" target="_blank" rel="noopener">华顶景区恢复对外开放（台州客户端，游客中心换乘巴士40元）</a>（2026-12-21）</li><li>雾凇：<a href="http://tz.zjol.com.cn/tzxw/202612/t20261218_32096200.shtml" target="_blank" rel="noopener">美出圈！天台华顶雾凇景观上线（浙江在线台州频道）</a>（2026-12-18）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→华顶国家森林公园）</a>（2026-12-30）</li></ul></details><details><summary>西白山 · 绍兴·嵊州市（1095.7m · 146.7km）</summary><ul><li>海拔/游线：<a href="http://www.szzj.gov.cn/art/2023/7/17/art_1229711094_59048269.html" target="_blank" rel="noopener">嵊州市文广旅游局关于市人大十七届二次会议第119号建议的答复（西白山海拔1096m、游线）</a>（2026-12-30）</li><li>概况：<a href="https://cs.zjol.com.cn/202008/t20200821_12239097.shtml" target="_blank" rel="noopener">嵊州第一高峰的“两山经”！西白山保护性开发迎来发展新机遇（浙江在线）</a>（2026-12-30）</li><li>徒步路线：<a href="https://www.bilibili.com/video/BV1suvSBPEmi/" target="_blank" rel="noopener">忘忧西白！徒步绍兴第一高峰（B站徒步轨迹：小昆村环线10km、爬升750m）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具路线规划（美院象山地铁站→嵊州小昆村西白山登山口）</a>（2026-12-30）</li></ul></details><details><summary>窑头山 · 杭州·余杭区（1095.0m · 73.0km）</summary><ul><li>海拔/位置：<a href="https://www.linan.gov.cn/art/2025/7/9/art_1366301_59118172.html" target="_blank" rel="noopener">杭州市临安区人民政府：临安地理（天目山脉东至临安与余杭交界的窑头山，海拔1095米）</a>（2025-07-09）</li><li>徒步里程：<a href="https://www.bilibili.com/video/BV1kn5yzmEsn/" target="_blank" rel="noopener">哔哩哔哩：杭州高峰系列·窑头山（海拔1095m；太公堂→彩虹谷→大麓寺→窑头山→白水涧环线，全程25里约3.5h）</a>（2025-04-26）</li><li>爬升：<a href="https://www.2bulu.com/share/share_track.htm?trackId=gH9trlAwcqjp%2FR2KBg5Tzw%3D%3D" target="_blank" rel="noopener">两步路轨迹：余杭第一高峰窑头山彩虹谷-大麓寺-窑头山-白水涧环线（累计爬升1182.61m）</a>（2026-12-03）</li><li>登山口/停车：<a href="https://tidenews.com.cn/tmh_news.html?id=69ed89b10c4c3c00016f8882" target="_blank" rel="noopener">潮新闻：余杭第一高峰红了（导航“大麓寺”抵达，周边停车位较为有限）</a>（2026-04-26）</li><li>封路管控：<a href="http://jrsh.hangzhou.com.cn/content/2026-12/20/content_9439981.html" target="_blank" rel="noopener">杭州网：杭州山区道路积雪结冰 部分路段封闭管控（鸬鸟太大线、鸬鸟上高至大麓寺林道已封闭）</a>（2026-12-20）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→余杭鸬鸟镇大麓寺，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>龙门山·杏梅尖 · 杭州·富阳区（1067.6m · 46.3km）</summary><ul><li>海拔：<a href="https://www.fuyang.gov.cn/art/2024/4/17/art_1228924746_59358327.html" target="_blank" rel="noopener">富阳区人民政府：抬头见山，低头看水，在富阳龙门来一场春日登山吧</a>（2024-04-17）</li><li>徒步/停车：<a href="https://www.2bulu.com/community/gotohuatinfo.htm?id=YHAZYPCHNrA8oB3ES1Rv2w%3D%3D&amp;type=1" target="_blank" rel="noopener">两步路：2024-01-27富阳杏梅尖环线徒步（瑶坞村停车10元/天）</a>（2024-01-29）</li><li>公共交通：<a href="https://m.hz.bendibao.com/tour/ly163938.shtm" target="_blank" rel="noopener">杭州本地宝：2025杭州富阳龙门古镇交通指南（地铁6号线桂花西路站转2358路）</a>（2025-04-25）</li><li>冬季看点：<a href="https://tidenews.com.cn/tmh_news.html?id=6b25caa23116220001addb32" target="_blank" rel="noopener">潮新闻：富阳这场雾凇美颜已上线（杏梅尖海拔约1067米，后亩山口来回5—6km）</a>（2026-12-19）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→富阳瑶坞村龙门山漂流停车场，驾车）</a>（2026-12-30）</li><li>爬升实测：<a href="https://www.bilibili.com/video/BV1xETvzkEmw/" target="_blank" rel="noopener">杏梅尖环线13.38km、累计爬升1068m</a>（2026-12）</li></ul></details><details><summary>扑船山 · 绍兴·嵊州市（1021.0m · 145.8km）</summary><ul><li>海拔/位置：<a href="https://www.2bulu.com/mc/community/detail?id=75581752" target="_blank" rel="noopener">两步路户外网：嵊州名山（四明山）（金钟山1018m，以北三里扑船山1021m为四明山最高峰）</a>（2023-04-14）</li><li>徒步里程/爬升：<a href="https://www.meipian.cn/5j22ljkc" target="_blank" rel="noopener">美篇：四明山红佛寺扑船峰环线（华丰村→红佛寺→扑船峰→华丰村环线约12km、爬升约900m、约5.5h）</a>（2026-01-03）</li><li>视野对比：<a href="https://m.youxiake.com/lines.html?id=56237" target="_blank" rel="noopener">游侠客：雪域林海·金钟山（金钟山1018m；扑船山1021m，峰不突出、四周高山环抱）</a>（2026-11-27）</li><li>海拔佐证：<a href="https://m.8264.com/thread-5690698-1-37865021.html" target="_blank" rel="noopener">8264户外：徒步穿越四明山主峰金钟峰、覆船峰（覆船峰1021m、金钟峰1018m）</a>（2022-10-17）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→嵊州华丰村停车场，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>四明山·金钟山 · 绍兴·嵊州市（1018.0m · 148.2km）</summary><ul><li>海拔/位置：<a href="https://www.2bulu.com/mc/community/detail?id=75581752" target="_blank" rel="noopener">两步路户外网：嵊州名山（四明山），主峰金钟山海拔1018米，位于嵊州市</a>（2023-04-14）</li><li>登山口/徒步：<a href="https://bbs.cnool.net/10899768.html" target="_blank" rel="noopener">东方论坛：徒步嵊州华丰村、红佛寺、登四明山最高峰扑船山（华丰村停车场起）</a>（2025-01-28）</li><li>森林公园门票：<a href="https://www.yy.gov.cn/art/2024/2/4/art_1229136657_4360210.html" target="_blank" rel="noopener">余姚市人民政府：余姚市A级旅游景区基本情况（四明山国家森林公园50/25元）</a>（2024-02-04）</li><li>海拔佐证：<a href="https://new.qq.com/rain/a/20220311A00ZVM00" target="_blank" rel="noopener">腾讯网：宁波最高峰、四明山最高峰并线登高（金钟山海拔1018米，嵊州市黄泽镇北部）</a>（2022-03-11）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→嵊州华丰村停车场，驾车与公交）</a>（2026-12-30）</li><li>徒步环线实测：<a href="https://weitoutiao.zjurl.cn/rogue/topic_share/?concern_id=1645891689358339" target="_blank" rel="noopener">华丰村—金钟山环线约10km、爬升约950m</a>（2026-12）</li></ul></details><details><summary>玉苍山 · 温州·苍南县（921.5m · 396.0km）</summary><ul><li>海拔/概况：<a href="http://lyj.zj.gov.cn/art/2020/5/22/art_1229051677_43290318.html" target="_blank" rel="noopener">浙江省林业局·玉苍山国家森林公园（最高峰大玉苍921.5m）</a>（2026-12-30）</li><li>开放/门票：<a href="https://www.cncn.gov.cn/art/2024/5/6/art_1255449_59069393.html" target="_blank" rel="noopener">苍南县人民政府·玉苍山景区2024五一起永久免门票</a>（2026-12-30）</li><li>海拔/免票：<a href="https://ct.zj.gov.cn/col/col1652992/art/2026/art_2abe148097c94d1ca669f8622c712598.html" target="_blank" rel="noopener">浙江省文化广电和旅游厅·苍南玉苍山（主峰921.5m、永久免费）</a>（2026-12-30）</li><li>停车费：<a href="https://club.autohome.com.cn/bbs/thread/e2ee948fba9ddffc/79081048-1.html" target="_blank" rel="noopener">汽车之家论坛·玉苍山自驾游记（停车费10元口径）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→玉苍山国家森林公园，驾车396.0km/296min）</a>（2026-12-30）</li></ul></details><details><summary>乌龙山 · 杭州·建德市（916.6m · 109.2km）</summary><ul><li>概况：<a href="https://mdaily.hangzhou.com.cn/dskb/2025/02/24/article_detail_2_20250224A071.html" target="_blank" rel="noopener">都市快报·乌龙山追雪（古严州府第一名山、三江口）</a>（2026-12-30）</li><li>海拔/徒步路线：<a href="https://www.bilibili.com/video/BV1dVq1YHETC/" target="_blank" rel="noopener">哔哩哔哩·杭州高峰系列乌龙山（海拔916.6m、东上西下环线）</a>（2026-12-30）</li><li>徒步线路：<a href="https://nginx-hzwcm.hangzhou.com.cn/hzwcm/site3/mweb/2025-02/23/content_8866573.html" target="_blank" rel="noopener">杭州通·古城乌龙山润肺线（12km，百步岭—雷公庵—登顶）</a>（2026-12-30）</li><li>开放状态/防火：<a href="https://m.sohu.com/a/1118071918_121106832/" target="_blank" rel="noopener">搜狐·建德市森林防火禁令期（2026-12-20至2027-02-20）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→梅城古镇，驾车109.2km/81min）</a>（2026-12-30）</li></ul></details><details><summary>鸬鸟山（平天堂） · 杭州·余杭区（869.0m · 63.4km）</summary><ul><li>海拔：<a href="http://lyj.zj.gov.cn/art/2020/4/15/art_1285504_42584091.html" target="_blank" rel="noopener">浙江省林业局：修建森林古道助力全域美丽（鸬鸟山森林古道，海拔869米，垂直提升约720米）</a>（2020-04-15）</li><li>登山口/看点：<a href="https://wgly.hangzhou.gov.cn/art/2025/11/17/art_1229505585_58965556.html" target="_blank" rel="noopener">杭州市文化广电旅游局：新路线首开绝美山脊线（鸬鸟山古道东段入口，鱼鳞坝起）</a>（2025-11-17）</li><li>公交/停车：<a href="http://m.toutiao.com/group/7589266412326240808/" target="_blank" rel="noopener">今日头条：杭州小武功山鸬鸟山攻略（杭州西站7497路白沙站；自驾导航鱼鳞坝）</a>（2025-12-29）</li><li>徒步里程：<a href="https://trailschina.com/trails/luniao-baizhang-ridge-loop/" target="_blank" rel="noopener">TrailsChina: Luniao Mountain Ridge Loop（罗窑坞环线约8.2km，爬升770m，4—5h）</a>（2026-10-19）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→鸬鸟鱼鳞坝，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>江郎山 · 衢州·江山市（819.1m · 271.3km）</summary><ul><li>免票政策：<a href="http://zjnews.zjol.com.cn/zjnews/202611/t20261101_32001093.shtml" target="_blank" rel="noopener">浙江在线：“全球免费游衢州”14个核心景区免费（2026-11-01—2027-03-31，不含春节）</a>（2026-11-01）</li><li>郎峰关闭：<a href="http://www.zjjslf.com/detail.aspx?id=8&amp;newsID=1497" target="_blank" rel="noopener">江山旅发：郎峰景点因雨雪冰冻临时关闭通告（2026-12-21）</a>（2026-12-21）</li><li>元旦管控：<a href="https://m.sohu.com/a/1119941948_123007306/" target="_blank" rel="noopener">江山旅发：新年登高活动期间凭通行证入园通告（12-31 18:00—01-01 12:00）</a>（2026-12-25）</li><li>门票/景交：<a href="http://m.toutiao.com/group/7713573464866554397/" target="_blank" rel="noopener">今日头条游记：旺季90元、淡季60元、景交15元、停车10元</a>（2026-11-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→江郎山游客中心，驾车271.3km/186min）</a>（2026-12-30）</li><li>徒步：<a href="https://www.jiangshan.gov.cn/col/col1225980/art/2026/art_307e21e6052a4f1393f0757258e4ad07.html" target="_blank" rel="noopener">江山市政府：登高活动全程约2.5km、累计爬升约460m</a>（2026-07-20）</li></ul></details><details><summary>雪窦山 · 宁波·奉化区（800.0m · 186.7km）</summary><ul><li>门票：<a href="https://www.sohu.com/a/1082810088_123007306" target="_blank" rel="noopener">搜狐：雪窦山（含景交）成人150元、老人90、儿童75</a>（2026-09-30）</li><li>列车索道：<a href="https://web.ncmc.nbtv.cn/cms/nbdst/xwdsg/nb/40479481.shtml" target="_blank" rel="noopener">宁波广电：2027-01-01起观光列车恢复，购票免费体验列车+索道（2027-01-01—02-28，春节除外）</a>（2026-12-25）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→雪窦山游客中心，驾车186.7km/140min）</a>（2026-12-30）</li><li>徒步：<a href="https://www.bilibili.com/video/BV17SLi6zEng/" target="_blank" rel="noopener">B站两步路轨迹：木家湾—三隐潭—妙高台—千丈岩环线8.28km、爬升398m</a>（2026-05-22）</li><li>交通：<a href="https://m.ly.com/scenery_1/detail/?sceneryId=5977" target="_blank" rel="noopener">同程/去哪儿票页：雪窦山门票含往返景交</a>（2026-12-29）</li></ul></details><details><summary>径山 · 杭州·余杭区（769.2m · 59.4km）</summary><ul><li>香花券：<a href="https://m.sohu.com/a/1114002993_121892236/" target="_blank" rel="noopener">搜狐：径山寺香花券30元/人含3支清香，古道免费；集散中心停车规则</a>（2026-12-13）</li><li>开放时间：<a href="https://m.ctrip.com/webapp/you/community/detail?articleId=364904443" target="_blank" rel="noopener">携程笔记：径山寺7:00—17:30，30元/人含3支香</a>（2026-08-28）</li><li>古道里程：<a href="http://jrsh.hangzhou.com.cn/ent/content/2022-11/06/content_8392401_0.htm" target="_blank" rel="noopener">杭州网：古道从古化城寺至径山寺长5km，今道从洞桥自然村起约2km</a>（2022-11-06）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→桐桥停车场，驾车59.4km/55min）</a>（2026-12-30）</li><li>海拔：<a href="https://www.meipian.cn/3v9w748r" target="_blank" rel="noopener">美篇路书：凌霄峰公布海拔769.2米，即地图标注龙门顶</a>（2021-10-30）</li></ul></details><details><summary>莫干山·塔山 · 湖州·德清县（719.0m · 74.6km）</summary><ul><li>开放状态：<a href="https://tidenews.com.cn/tmh_news.html?id=6b276d0967774200016ede54" target="_blank" rel="noopener">潮新闻：莫干山风景区恢复开放（2026-12-20 13:00起，剑池、大坑暂不开放）</a>（2026-12-20）</li><li>门票/景交：<a href="https://sina.cn/news/detail/5342809039044786.html" target="_blank" rel="noopener">新浪新闻：莫干山2026门票政策（淡季50元；景交往返35元；环线车15元）</a>（2026-09-13）</li><li>自驾管制/停车费：<a href="https://www.visitmoganshan.com/plan/private-car-ban-on-moganshan" target="_blank" rel="noopener">Visit Moganshan: Private Car Ban 08:00—17:30 Rule（换乘中心停车计时10/15/20/25元）</a>（2026-10-02）</li><li>徒步路线：<a href="https://m.ctrip.com/webapp/you/community/detail?articleId=386879375" target="_blank" rel="noopener">携程笔记：莫干山蒋公古道小环线（反穿版，全程7.5km，新手友好）</a>（2026-10-07）</li><li>冬季雾凇：<a href="http://dqnews.zjol.com.cn/dqnews/system/2026/12/16/035355764.shtml" target="_blank" rel="noopener">德清新闻网：莫干山雾凇玉树银花引客来（白云山馆、岗头路、大坑景区为最佳观赏点）</a>（2026-12-16）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→莫干山旅游集散庾村，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>大慈岩 · 杭州·建德市（586.0m · 145.3km）</summary><ul><li>门票/索道/观光车价格：<a href="https://wgly.hangzhou.gov.cn/art/2024/4/8/art_1229733804_58954582.html" target="_blank" rel="noopener">大慈岩风景区（杭州市文化广电旅游局）</a>（2026-12）</li><li>开放时间/停车：<a href="https://you.ctrip.com/sight/seoul234/49761-dianping6478736.html" target="_blank" rel="noopener">建德大慈岩风景区攻略（携程，含停车场10元/次、300车位）</a>（2026-12）</li><li>冬季防火禁令：<a href="https://m.sohu.com/a/1118071918_121106832/" target="_blank" rel="noopener">建德市森林防火禁令期（2026-12-20至2027-02-20）</a>（2026-12）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→大慈岩风景区游客中心）</a>（2026-12-30）</li></ul></details><details><summary>如意尖 · 杭州·西湖区（537.3m · 8.5km）</summary><ul><li>登山口/环线里程/爬升：<a href="https://tidenews.com.cn/news.html?id=3447806" target="_blank" rel="noopener">晚潮｜隐藏在西湖群山中的隐秘小径·如意尖（潮新闻）</a>（2026-12）</li><li>森林防火期：<a href="https://lyj.zj.gov.cn/art/2024/5/7/art_1277883_59071166.html" target="_blank" rel="noopener">浙江省森林管理条例（每年11月1日至次年4月30日为森林防火期）</a>（2026-12）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→如意尖公交站）</a>（2026-12-30）</li></ul></details><details><summary>黄杨尖 · 舟山·定海区（503.6m · 247.8km）</summary><ul><li>海拔/概况：<a href="http://www.dinghai.gov.cn/art/2023/5/26/art_1229728892_59095638.html" target="_blank" rel="noopener">定海区人民政府·自然地理（境内最高黄杨尖山主峰503.6m）</a>（2026-12-30）</li><li>开放/免费：<a href="http://zhoushan.bendibao.com/jingdian/huangyangjian/" target="_blank" rel="noopener">舟山本地宝·黄杨尖攻略（全天开放）</a>（2026-12-30）</li><li>门票：<a href="https://www.guojixing.com/jingdian/9959.html" target="_blank" rel="noopener">国旅环球·黄杨尖景区（无需门票）</a>（2026-12-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→黄杨尖，驾车247.8km/184min）</a>（2026-12-30）</li></ul></details><details><summary>午潮山 · 杭州·西湖区（西湖/余杭/富阳交界）（494.7m · 16.0km）</summary><ul><li>海拔/森林公园口径：<a href="http://lyj.zj.gov.cn/art/2020/5/22/art_1229051677_43290210.html" target="_blank" rel="noopener">午潮山国家森林公园（浙江省林业局，最高海拔497米）</a>（2026-12）</li><li>海拔494.7米：<a href="https://wgly.hangzhou.gov.cn/art/2022/6/23/art_1229505585_58940845.html" target="_blank" rel="noopener">午潮山森林公园（杭州市文化广电旅游局）</a>（2026-12）</li><li>登山口/环线/登记预约：<a href="https://www.8264.com/youji/5740849.html" target="_blank" rel="noopener">午潮山徒步游记（8264，第二公墓入口需手机预约）；搜狐路线实测9.8km</a>（2026-12）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→杭州市第二公墓）</a>（2026-12-30）</li></ul></details><details><summary>会稽山·香炉峰 · 绍兴·越城区（354.7m · 82.2km）</summary><ul><li>门票口径/开放时间：<a href="https://gs.ctrip.com/html5/you/sight/27/1484639.html" target="_blank" rel="noopener">绍兴香炉峰攻略（携程：15元含电瓶车，大禹陵联票60元含香炉峰，05:00–17:00）</a>（2026-12）</li><li>大禹陵片区开放/联票：<a href="http://m.sx.bendibao.com/tour/19602.shtm" target="_blank" rel="noopener">绍兴大禹陵景区参观攻略（绍兴本地宝，全价分时票60元、半价30元，8:00–17:00）</a>（2026-12）</li><li>海拔：<a href="http://www.sxlfcs.com/zonglan/ShowArticle.asp?ArticleID=8" target="_blank" rel="noopener">从会稽山到香炉峰（绍兴炉峰禅寺官网，海拔354.7米）</a>（2026-12）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→大禹陵景区香炉峰北侧登山道）</a>（2026-12-30）</li></ul></details><details><summary>北高峰 · 杭州·西湖区（314.0m · 15.0km）</summary><ul><li>海拔：<a href="https://westlake.hangzhou.gov.cn/art/2024/3/4/art_1643935_59046173.html" target="_blank" rel="noopener">杭州西湖风景名胜区管委会：双峰插云（北高峰海拔314米，灵隐寺坐山）</a>（2024-03-04）</li><li>索道/徒步：<a href="http://zjnews.zjol.com.cn/202611/t20261126_32052117.shtml" target="_blank" rel="noopener">浙江在线：时隔半年北高峰财神庙重新开放（石阶1399级35—50分钟；索道上30下20）</a>（2026-11-26）</li><li>景区免票/预约：<a href="https://westlake.hangzhou.gov.cn/col/col1229288635/art/2025/art_4bf1d2ec3056476a84f6612618862bfc.html" target="_blank" rel="noopener">杭州西湖风景名胜区管委会：灵隐飞来峰景区实行免票通告（2025-12-01起，实名分时预约）</a>（2025-11-19）</li><li>香花券：<a href="https://www.zjnews.com/2026/11/26/9685.html" target="_blank" rel="noopener">浙新网：古刹重光，登高纳福——北高峰灵顺寺修缮后重新开放（香花券8元，7:00—17:00）</a>（2026-11-26）</li><li>元旦人流：<a href="https://mdaily.hangzhou.com.cn/dskb/2026/11/30/article_detail_2_20261130A163.html" target="_blank" rel="noopener">杭州日报·都市快报：北高峰财神庙重开后人气爆棚，温馨提醒错峰祈福（南北侧单循环）</a>（2026-11-30）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">地图工具结果（美院象山地铁站→法华寺，驾车与公交）</a>（2026-12-30）</li></ul></details><details><summary>超山 · 杭州·临平区（265.0m · 50.8km）</summary><ul><li>门票/收费边界/开放时间：<a href="https://www.hangzhou.gov.cn/col/col1229063429/art/2026/art_07da041e962341a1b8cc75903ea05a9c.html" target="_blank" rel="noopener">杭州市收费公园名录及开放信息公示（超山：东园北园收费、外围免费，优惠票40元/半价25元）</a>（2026-12）</li><li>停车费：<a href="https://wgly.hangzhou.gov.cn/cn/xwdt/art/2026/art_7c27dcecbfe04d8dbda938085a535f2c.html" target="_blank" rel="noopener">临平新年登高路线（杭州市文化广电旅游局，东一门停车3元/小时）</a>（2026-12）</li><li>观光车/登山线：<a href="https://m.weibo.cn/detail/5371397362681266" target="_blank" rel="noopener">超山风景区官方微博（环山观光车单程10元、8:30–17:00；东园登山线3.5km）</a>（2026-12）</li><li>距离：<a href="地图工具结果" target="_blank" rel="noopener">高德路线规划（美院象山地铁站→超山东园入口）</a>（2026-12-30）</li></ul></details></div>
+<div class="foot"><span>2027 元旦 · 浙江爬山清单 · v3</span><span>海拔由高到低 · 距离为驾车实测里程</span></div>
+</div></div>
 <script>
-/* ===== 数据：海拔 m / 里程 km（象山出发）/ 停车 / 停车费 / 门票 / 开放 / 接驳 / 公交 / 徒步 ===== */
-const RAW = [
-  {n:"黄茅尖（龙泉山）", alt:1929, km:340, stop:"游客中心、猎户山庄车位，元旦客流大，紧张", fee:"景区公示收费", ticket:"节假日套票约 198（含景交/索道，浮动）", open:"常规开放；大风、冰雪索道可能停运", shuttle:"景区景交、索道", transit:"龙泉城区班车，末端换乘，不便", hike:"约 3"},
-  {n:"百山祖", alt:1856.7, km:370, stop:"景区停车场，元旦偏紧张", fee:"景区标准收费", ticket:"门票约 65，景交 10 可选", open:"常规开放，恶劣天气闭园", shuttle:"景区景交", transit:"庆元县城班车到景区方向，不便", hike:"约 4"},
-  {n:"清凉峰", alt:1787.4, km:135, stop:"村镇少量车位，节假日常管制不让上山", fee:"村镇现场为准", ticket:"核心保护区禁止私自登顶；外围步道看公告", open:"保护区严格管控，主峰不开放", shuttle:"无常规接驳", transit:"很难，多次转车+长步行", hike:"主峰不可正常往返"},
-  {n:"九龙山（遂昌）", alt:1724.4, km:240, stop:"山脚少量车位，不多", fee:"大多免费", ticket:"免费，公众号预约；仅限指定路线", open:"保护区管控，按指定路线通行", shuttle:"无", transit:"极不方便", hike:"约 8"},
-  {n:"上山头（景宁）", alt:1689.1, km:310, stop:"景南乡、浮亭岗入口车位有限，元旦偏挤", fee:"大多免费", ticket:"无大门票", open:"常规开放，防火冰雪期劝返", shuttle:"无", transit:"县城班车可达附近，不便", hike:"约 6"},
-  {n:"披云山（龙泉）", alt:1680, km:330, stop:"海拔约 1400 m 停车场，约 30 个车位，雾凇日紧张", fee:"免费参考", ticket:"无大门票", open:"常规开放，雨雪临时管控", shuttle:"无常规接驳", transit:"班车极少，不方便", hike:"约 2"},
-  {n:"白马山（遂昌）", alt:1621.4, km:220, stop:"森林公园停车场，冬季雾凇日紧张", fee:"免费参考", ticket:"免费开放", open:"常规开放，冰雪封路则劝返", shuttle:"无", transit:"有山区公交，班次少", hike:"约 5"},
-  {n:"白云尖（泰顺）", alt:1611.3, km:350, stop:"山脚村庄简易车位，数量少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火冰雪期可能关闭", shuttle:"无", transit:"不便", hike:"约 7"},
-  {n:"白鹤尖（云和）", alt:1593.1, km:270, stop:"风电站路边平台，元旦日出雾凇热门，极易紧张；部分时段卡口限行", fee:"大多免费", ticket:"无大门票", open:"常规开放，结冰、管控时禁行", shuttle:"无常规接驳", transit:"不方便", hike:"公路可开到高处，短徒步约 2"},
-  {n:"龙王山（安吉）", alt:1587.4, km:110, stop:"章村入口车位有限，元旦雾凇热门爆满", fee:"部分免费，村民车位约 20 元", ticket:"野线免费；景区另收费", open:"野线常开放，结冰、护林管控可封", shuttle:"无常规接驳", transit:"不方便", hike:"小环线往返约 8"},
-  {n:"牛头山（武义）", alt:1560.2, km:140, stop:"景区停车场，节假日紧张", fee:"景区收费", ticket:"景区门票（参考）", open:"常规开放", shuttle:"景区景交可选", transit:"县城班车到附近，换乘麻烦", hike:"约 5"},
-  {n:"太子尖（临安）", alt:1558, km:153, stop:"驿站车位少，元旦追雾凇极易爆满限流", fee:"驿站一般不单独收费", ticket:"游临安预约，卫生费约 10 元", open:"常规开放，冰雪天气暂停预约", shuttle:"无常规接驳", transit:"不方便", hike:"约 2.4"},
-  {n:"磨心尖（淳安）", alt:1522.5, km:120, stop:"山脚村庄简易车位，少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火冰雪期可能封闭", shuttle:"无", transit:"极不方便", hike:"约 10"},
-  {n:"桐杭岗（安吉）", alt:1506, km:95, stop:"泥岭哨卡路边少量车位；下雪封山下移至大石浪停车场，紧张", fee:"路边免费，山下接驳另付费", ticket:"无大门票", open:"常规开放，积雪结冰会封路", shuttle:"雪天临时村民接驳，非固定", transit:"极不方便", hike:"小环线约 6"},
-  {n:"西天目仙人顶", alt:1505.7, km:80, stop:"景区停车场，元旦客流大，紧张", fee:"约 10 元/天参考", ticket:"门票约 110，景交往返另计", open:"常规开放，冬季有入园截止时间", shuttle:"景区景交车", transit:"公交到天目山方向，末端换乘", hike:"约 7"},
-  {n:"箬寮岘（松阳）", alt:1502.3, km:230, stop:"箬寮原始林游客中心停车场，元旦中等紧张", fee:"景区公示收费", ticket:"景区门票约 60 元", open:"景区常规开放，后山步道恶劣天气关闭", shuttle:"无常规接驳", transit:"城乡班车到李坑，班次极少", hike:"约 7"},
-  {n:"大龙岗（衢州）", alt:1500.3, km:160, stop:"山脚简易车位，很少", fee:"大多免费", ticket:"无大门票", open:"山野管控，看属地通知", shuttle:"无", transit:"不便", hike:"约 9"},
-  {n:"大明山主峰", alt:1489.9, km:135, stop:"游客中心停车场，元旦滑雪+登山客流大，紧张", fee:"景区公示收费", ticket:"套票参考约 55，索道另选", open:"常规开放，冰雪临时管控", shuttle:"景区接驳大巴", transit:"昌化公交后再转车，不便", hike:"约 6"},
-  {n:"牵牛岗（临安）", alt:1489, km:130, stop:"山顶路边停靠，元旦日出观星爆满，容易限流", fee:"路边免费，部分营地收费", ticket:"无大门票", open:"常规开放，冰雪道路管制", shuttle:"无常规接驳", transit:"无直达公交", hike:"公路直达，几乎不用徒步"},
-  {n:"东天目大仙顶", alt:1479.7, km:90, stop:"东门、西门停车场，数量有限", fee:"封顶 10–20 元参考", ticket:"门票+景交另收", open:"常规开放，局部维护关闭", shuttle:"西门有景交", transit:"公交到附近，换乘麻烦", hike:"约 12"},
-  {n:"水门尖（药王山）", alt:1452.6, km:180, stop:"景区停车场，节假日偏挤", fee:"景区收费", ticket:"药王山景区门票", open:"常规开放", shuttle:"景区景交可选", transit:"县城班车换乘", hike:"约 5"},
-  {n:"金紫尖（淳安）", alt:1450.8, km:110, stop:"山脚村落简易车位，少", fee:"大多免费", ticket:"无大门票", open:"野线，防火冰雪期管控", shuttle:"无", transit:"极不方便", hike:"约 11"},
-  {n:"括苍山米筛浪", alt:1382, km:220, stop:"山上平台车位有限，元旦日出热门，非常紧张", fee:"山上停车收费参考", ticket:"无大门票", open:"常规开放，路面结冰劝返", shuttle:"无常规接驳", transit:"临海班车，末端打车", hike:"约 3"},
-  {n:"百丈岭（临安）", alt:1334, km:145, stop:"双石村、转山驿站车位少，元旦雾凇极挤", fee:"村内多免费或少量收费", ticket:"部分入口卫生费约 10 元", open:"山野古道，冰雪防火常临时管控", shuttle:"无常规接驳", transit:"非常不方便", hike:"短路线约 6"},
-  {n:"青梅尖（磐安）", alt:1314, km:140, stop:"山顶风车平台，元旦日出露营热门，紧张", fee:"8 h 内约 15，24 h 约 30", ticket:"无大门票", open:"常规开放，恶劣天气卡口关闭", shuttle:"无常规接驳", transit:"公共交通不便", hike:"公路直达，短徒步约 2"},
-  {n:"大盘尖（金华北山）", alt:1312, km:110, stop:"盘前村、武坪殿村车位有限，冬季雾凇日紧张", fee:"村停车约 10 元参考", ticket:"无大门票", open:"常规开放，结冰劝返", shuttle:"无常规接驳", transit:"公交到北山山脚，后续换乘", hike:"约 8"},
-  {n:"观音尖（桐庐）", alt:1246.5, km:75, stop:"山下村庄路边简易车位，少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火期管控", shuttle:"无", transit:"不便", hike:"约 9"},
-  {n:"东白山（绍兴）", alt:1194.7, km:130, stop:"廖宅登山口停车场，节假日紧张", fee:"免费为主", ticket:"无大门票", open:"常规开放", shuttle:"无", transit:"东阳有专线班车，班次有限", hike:"约 6"},
-  {n:"华顶山（天台）", alt:1098, km:170, stop:"景区停车场，冬季雾凇时段紧张", fee:"景区收费", ticket:"华顶景区门票", open:"常规开放", shuttle:"景区景交", transit:"天台公交转车，不便", hike:"约 5"},
-  {n:"窑头山（余杭）", alt:1095, km:55, stop:"山脚村落零散车位", fee:"大多免费", ticket:"无大门票", open:"游步道，结冰防火可临时关闭", shuttle:"无", transit:"乡村公交+步行，班次少", hike:"约 8"},
-  {n:"杏梅尖（富阳）", alt:1067.6, km:60, stop:"瑶坞村车位不多", fee:"大多免费", ticket:"无大门票", open:"山野古道，雨雪防火临时关闭", shuttle:"无", transit:"不便", hike:"约 11"},
-  {n:"扑船山（嵊州）", alt:1021, km:115, stop:"山脚村庄简易车位，不多", fee:"大多免费", ticket:"无大门票", open:"游步道常规开放", shuttle:"无", transit:"公交到附近再步行", hike:"约 7"},
-  {n:"鸬鸟山（平天堂）", alt:878, km:70, approx:true, stop:"泗溪入口热门，元旦容易满", fee:"部分免费，部分 10 元/天", ticket:"无大门票", open:"游步道常规开放，结冰半山腰可封", shuttle:"无官方接驳", transit:"良渚转乡村公交，末段步行", hike:"泗溪短路线约 4"}
-];
-
-const ALT_MIN = 800, ALT_MAX = 1929;
-const state = {filter:"all", sort:"alt", q:""};
-
-const byId = id => document.getElementById(id);
-const num = n => Number(n.toFixed(1)).toString();
-
-function matchFilter(m){
-  if(state.filter === "near") return m.km < 100;
-  if(state.filter === "free") return m.ticket.indexOf("无大门票") === 0;
-  if(state.filter === "shuttle") return !/^无/.test(m.shuttle);
-  if(state.filter === "transit") return !/^(极不方便|不便|不方便|很难|无)/.test(m.transit);
-  return true;
-}
-
-function filtered(){
-  const q = state.q.trim().toLowerCase();
-  let list = RAW.filter(m => matchFilter(m) && (!q || (m.n + m.stop + m.open + m.transit).toLowerCase().includes(q)));
-  const sorters = {
-    alt:(a,b)=>b.alt-a.alt,
-    altAsc:(a,b)=>a.alt-b.alt,
-    km:(a,b)=>a.km-b.km,
-    kmFar:(a,b)=>b.km-a.km
+(function(){
+  var rows=[].slice.call(document.querySelectorAll('tbody tr[data-near]'));
+  var empty=document.getElementById('emptyRow');
+  var count=document.getElementById('fcount');
+  var btns=[].slice.call(document.querySelectorAll('.fbtn'));
+  var rules={
+    all:function(){return true;},
+    near:function(r){return r.dataset.near==='1';},
+    free:function(r){return r.dataset.free==='1';},
+    shuttle:function(r){return r.dataset.shuttle==='1';},
+    bus:function(r){return r.dataset.bus==='1';}
   };
-  return list.slice().sort(sorters[state.sort]);
-}
-
-function barW(alt){
-  const p = (alt - ALT_MIN) / (ALT_MAX - ALT_MIN) * 100;
-  return Math.max(4, Math.min(100, p)).toFixed(1) + "%";
-}
-
-function renderTable(list){
-  const rows = list.map(m => {
-    const near = m.km < 100;
-    return `<tr>
-      <td class="name">${m.n}</td>
-      <td class="alt">
-        <span class="alt-val">${m.approx ? "约 " : ""}${num(m.alt)}<span class="u">m</span></span>
-        <span class="alt-bar" aria-hidden="true"><i style="width:${barW(m.alt)}"></i></span>
-      </td>
-      <td class="km${near ? " near" : ""}">${m.km}</td>
-      <td>${m.stop}</td>
-      <td>${m.fee}</td>
-      <td>${m.ticket}</td>
-      <td>${m.open}</td>
-      <td>${m.shuttle}</td>
-      <td>${m.transit}</td>
-      <td class="hike">${m.hike}</td>
-    </tr>`;
-  }).join("");
-  byId("tbody").innerHTML = rows;
-}
-
-function renderCards(list){
-  byId("cards").innerHTML = list.map(m => {
-    const near = m.km < 100;
-    return `<article class="card">
-      <div class="card-top">
-        <span class="card-name">${m.n}</span>
-        <span class="card-alt">${m.approx ? "约 " : ""}<b>${num(m.alt)}</b> m</span>
-      </div>
-      <div class="card-tags">
-        <span class="tag${near ? " near" : ""}">${m.km} km${near ? " · 100 内" : ""}</span>
-        <span class="tag">${m.hike}</span>
-      </div>
-      <div class="card-grid">
-        <span class="k">停车</span><span class="v">${m.stop}</span>
-        <span class="k">停车费</span><span class="v">${m.fee}</span>
-        <span class="k">门票</span><span class="v">${m.ticket}</span>
-        <span class="k">开放</span><span class="v">${m.open}</span>
-        <span class="k">接驳车</span><span class="v">${m.shuttle}</span>
-        <span class="k">公共交通</span><span class="v">${m.transit}</span>
-      </div>
-      <span class="card-bar" aria-hidden="true"><i style="width:${barW(m.alt)}"></i></span>
-    </article>`;
-  }).join("");
-}
-
-function render(){
-  const list = filtered();
-  byId("count").textContent = `当前显示 ${list.length} 座 · 共 ${RAW.length} 座`;
-  byId("empty").classList.toggle("on", list.length === 0);
-  if(list.length){ renderTable(list); renderCards(list); }
-  else { byId("tbody").innerHTML = ""; byId("cards").innerHTML = ""; }
-}
-
-function stats(){
-  byId("statTotal").textContent = RAW.length;
-  byId("statTop").textContent = Math.max(...RAW.map(m => m.alt));
-  byId("statNear").textContent = RAW.filter(m => m.km < 100).length;
-  byId("statFree").textContent = RAW.filter(m => m.ticket.indexOf("无大门票") === 0).length;
-}
-
-byId("chips").addEventListener("click", e => {
-  const btn = e.target.closest(".chip");
-  if(!btn) return;
-  state.filter = btn.dataset.filter;
-  [...byId("chips").querySelectorAll(".chip")].forEach(b => {
-    b.setAttribute("aria-pressed", String(b === btn));
-  });
-  render();
-});
-
-byId("sort").addEventListener("change", e => {
-  state.sort = e.target.value;
-  render();
-});
-
-byId("q").addEventListener("input", e => {
-  state.q = e.target.value;
-  render();
-});
-
-stats();
-render();
+  function apply(f){
+    var n=0;
+    rows.forEach(function(r){
+      var ok=rules[f](r);
+      r.style.display=ok?'':'none';
+      if(ok){n++;}
+    });
+    empty.style.display=n?'none':'';
+    count.textContent='共 '+n+' 座';
+    btns.forEach(function(b){b.classList.toggle('active',b.dataset.f===f);});
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.f);});});
+  apply('all');
+})();
 </script>
-</body>
-</html>
+</body></html>
