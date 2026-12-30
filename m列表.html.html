@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浙江山峰清单 · 海拔与出行条件</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2326606B'/%3E%3Cpath d='M4 24 L12 10 L17 18 L21 13 L28 24 Z' fill='%23F2F2ED'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f2f2ed;
+    --paper-deep:#e8eae4;
+    --ink:#172320;
+    --ink-soft:#56665f;
+    --ink-faint:#7d8b85;
+    --rule:#d3d8d1;
+    --rule-strong:#b7bfb7;
+    --frost:#26606b;
+    --frost-soft:#dfe9e9;
+    --alarm:#a33a2e;
+    --alarm-deep:#8d2f25;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+  }
+  .wrap{
+    max-width:1280px;
+    margin:0 auto;
+    padding:28px 18px 56px;
+  }
+
+  /* ===== 报头 ===== */
+  .mast{
+    display:grid;
+    gap:18px;
+    padding-bottom:20px;
+    border-bottom:2px solid var(--ink);
+  }
+  .kicker{
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--frost);
+    margin:0 0 8px;
+  }
+  .mast h1{
+    margin:0;
+    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+    font-size:clamp(30px,7vw,54px);
+    line-height:1.12;
+    font-weight:700;
+    letter-spacing:.015em;
+  }
+  .mast h1 em{
+    font-style:normal;
+    color:var(--frost);
+  }
+  .lede{
+    margin:12px 0 0;
+    max-width:38em;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .meta{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px 18px;
+    align-content:start;
+  }
+  .meta div{
+    border-top:1px solid var(--rule);
+    padding-top:6px;
+    min-width:0;
+  }
+  .meta .k{
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+    display:block;
+  }
+  .meta .v{
+    font-size:13px;
+    font-weight:600;
+  }
+
+  /* 统计条 */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:1px;
+    margin-top:22px;
+    background:var(--rule);
+    border:1px solid var(--rule);
+  }
+  .stat{
+    background:var(--paper);
+    padding:12px 14px;
+  }
+  .stat b{
+    display:block;
+    font-size:22px;
+    line-height:1.2;
+    font-variant-numeric:tabular-nums;
+    font-weight:700;
+  }
+  .stat span{
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .stat.is-alarm b{color:var(--alarm)}
+
+  /* ===== 说明 ===== */
+  .notes{
+    margin-top:26px;
+    display:grid;
+    gap:14px;
+  }
+  .notes h2{
+    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+    font-size:16px;
+    margin:0 0 4px;
+    font-weight:700;
+  }
+  .notes ol{
+    margin:0;
+    padding-left:1.15em;
+    color:var(--ink-soft);
+    font-size:13px;
+    line-height:1.7;
+  }
+  .notes ol li::marker{
+    color:var(--frost);
+    font-size:12px;
+  }
+  .callout{
+    border-left:3px solid var(--alarm);
+    padding:2px 0 2px 12px;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ===== 控制条 ===== */
+  .controls{
+    margin-top:26px;
+    padding:14px 0;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+    display:grid;
+    gap:12px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    appearance:none;
+    border:1px solid var(--rule-strong);
+    background:transparent;
+    color:var(--ink);
+    font:inherit;
+    font-size:13px;
+    padding:9px 13px;
+    border-radius:2px;
+    cursor:pointer;
+    min-height:40px;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip:hover{border-color:var(--frost);color:var(--frost)}
+  .chip[aria-pressed="true"]{
+    background:var(--frost);
+    border-color:var(--frost);
+    color:#fff;
+  }
+  .chip:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
+  .tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .tools input[type="search"]{
+    flex:1 1 200px;
+    min-width:0;
+    min-height:42px;
+    font-family:inherit;
+    font-size:16px;
+    padding:9px 12px;
+    border:1px solid var(--rule-strong);
+    border-radius:2px;
+    background:#fbfbf8;
+    color:var(--ink);
+  }
+  .tools select{
+    min-height:42px;
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--rule-strong);
+    border-radius:2px;
+    background:#fbfbf8;
+    color:var(--ink);
+  }
+  .count{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ===== 桌面表格 ===== */
+  .table-wrap{display:none}
+  .empty{
+    display:none;
+    padding:38px 0;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .empty.on{display:block}
+
+  /* ===== 移动卡片 ===== */
+  .cards{
+    display:grid;
+    gap:1px;
+    background:var(--rule);
+    border-bottom:1px solid var(--rule);
+    margin-top:4px;
+  }
+  .card{
+    background:var(--paper);
+    padding:14px 0 16px;
+  }
+  .card-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .card-name{
+    font-size:16px;
+    font-weight:700;
+    line-height:1.35;
+  }
+  .card-alt{
+    font-variant-numeric:tabular-nums;
+    font-size:13px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .card-alt b{color:var(--ink);font-size:15px}
+  .card-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:8px 0 10px;
+  }
+  .tag{
+    font-size:11.5px;
+    padding:3px 8px;
+    border:1px solid var(--rule-strong);
+    color:var(--ink-soft);
+    border-radius:2px;
+  }
+  .tag.near{
+    background:var(--alarm);
+    border-color:var(--alarm);
+    color:#fff;
+    font-weight:600;
+  }
+  .card-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);
+    gap:6px 12px;
+    font-size:12.5px;
+  }
+  .card-grid .k{
+    color:var(--ink-faint);
+    font-size:11.5px;
+  }
+  .card-grid .v{
+    color:var(--ink);
+    min-width:0;
+    word-break:break-word;
+  }
+  .card-bar{
+    display:block;
+    height:2px;
+    background:var(--rule);
+    margin-top:10px;
+    position:relative;
+  }
+  .card-bar i{
+    position:absolute;
+    left:0;top:0;bottom:0;
+    background:var(--frost);
+  }
+
+  footer{
+    margin-top:32px;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    font-size:12px;
+    color:var(--ink-faint);
+    line-height:1.7;
+    max-width:62em;
+  }
+
+  /* ===== 宽屏 ===== */
+  @media (min-width:820px){
+    body{font-size:15px}
+    .wrap{padding:44px 40px 72px}
+    .mast{
+      grid-template-columns:minmax(0,1fr) 340px;
+      gap:40px;
+      align-items:end;
+      padding-bottom:26px;
+    }
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats{
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      margin-top:26px;
+    }
+    .stat{padding:16px 18px}
+    .stat b{font-size:26px}
+    .notes{
+      grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+      gap:32px 44px;
+      margin-top:32px;
+    }
+    .callout{grid-column:1 / -1}
+    .controls{
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;
+      gap:20px;
+    }
+    .cards{display:none}
+    .table-wrap{display:block;margin-top:2px}
+  }
+
+  @media (min-width:820px){
+    table{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      margin-top:2px;
+    }
+    colgroup col:nth-child(1){width:14%}
+    colgroup col:nth-child(2){width:7.5%}
+    colgroup col:nth-child(3){width:7.5%}
+    colgroup col:nth-child(4){width:16%}
+    colgroup col:nth-child(5){width:9%}
+    colgroup col:nth-child(6){width:12.5%}
+    colgroup col:nth-child(7){width:12%}
+    colgroup col:nth-child(8){width:7.5%}
+    colgroup col:nth-child(9){width:8%}
+    colgroup col:nth-child(10){width:7%}
+    thead th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      background:var(--paper);
+      text-align:left;
+      font-weight:600;
+      font-size:12.5px;
+      color:var(--ink);
+      padding:12px 10px 10px;
+      border-bottom:1.5px solid var(--ink);
+      white-space:nowrap;
+      vertical-align:bottom;
+    }
+    thead th.num{text-align:right}
+    tbody td{
+      padding:12px 10px;
+      font-size:13px;
+      line-height:1.55;
+      border-bottom:1px solid var(--rule);
+      vertical-align:top;
+      color:var(--ink-soft);
+      word-break:break-word;
+    }
+    tbody tr:hover td{background:#eaeee7}
+    td.name{
+      color:var(--ink);
+      font-weight:600;
+      font-size:13.5px;
+    }
+    td.alt{
+      padding-right:14px;
+    }
+    .alt-val{
+      display:block;
+      text-align:right;
+      font-variant-numeric:tabular-nums;
+      color:var(--ink);
+      font-weight:700;
+      font-size:13.5px;
+    }
+    .alt-val .u{font-weight:400;font-size:11px;color:var(--ink-faint);margin-left:2px}
+    .alt-bar{
+      display:block;
+      height:2px;
+      background:#dde2da;
+      margin:7px 0 0 auto;
+      width:100%;
+      position:relative;
+    }
+    .alt-bar i{position:absolute;right:0;top:0;bottom:0;background:var(--frost)}
+    td.km{
+      text-align:right;
+      font-variant-numeric:tabular-nums;
+    }
+    td.km.near{
+      background:var(--alarm);
+      color:#fff;
+      font-weight:700;
+    }
+    tbody tr:hover td.km.near{background:var(--alarm-deep)}
+    td.hike{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 报头 ===== -->
+  <header class="mast">
+    <div>
+      <p class="kicker">浙江 · 山峰海拔 / 车程 / 进山条件 对照</p>
+      <h1><em>登高清单</em></h1>
+      <p class="lede">按主峰海拔降序排列，从美院象山地铁站自驾出发，逐项标明停车、门票、接驳与最短徒步往返。距离小于 100 km 的行以红色标出。</p>
+    </div>
+    <div class="meta">
+      <div><span class="k">起点</span><span class="v">美院象山地铁站</span></div>
+      <div><span class="k">排序</span><span class="v">主峰海拔，高 → 低</span></div>
+      <div><span class="k">口径</span><span class="v">自驾到登山口里程</span></div>
+    </div>
+  </header>
+
+  <!-- ===== 统计 ===== -->
+  <div class="stats" aria-label="清单概览">
+    <div class="stat"><b id="statTotal">—</b><span>收录山峰</span></div>
+    <div class="stat"><b id="statTop">—</b><span>最高海拔（黄茅尖，m）</span></div>
+    <div class="stat is-alarm"><b id="statNear">—</b><span>100 km 以内（座）</span></div>
+    <div class="stat"><b id="statFree">—</b><span>无大门票（座）</span></div>
+  </div>
+
+  <!-- ===== 说明 ===== -->
+  <section class="notes" aria-label="读表说明">
+    <div>
+      <h2>怎么读这张表</h2>
+      <ol>
+        <li>距离是<b>车到登山口</b>的里程，不是直线距离；节假日堵车、山区绕行会再加 20–60 分钟。</li>
+        <li>海拔条只为横向比较，最低刻度 800 m，不是等高线。</li>
+        <li>“最短往返徒步”是从登山口原路往返，不含自驾里程；公路直达的山峰数值很短。</li>
+        <li>红色行 = 100 km 以内，适合元旦当天来回。</li>
+      </ol>
+    </div>
+    <div>
+      <h2>状态随时会变</h2>
+      <ol>
+        <li>元旦属追雾凇、日出高峰，热门点位车位凌晨就会满。</li>
+        <li>冰雪、结冰、森林防火都能让“常规开放”的山当场劝返。</li>
+        <li>保护区类山峰（清凉峰核心区等）不存在“买票进山”这回事。</li>
+        <li>景区看各自公众号，太子尖走游临安，山野线看属地镇村通知。</li>
+      </ol>
+    </div>
+    <div class="callout">票价为参考区间，村内车位多为村民自主收费，现场可能浮动；索道不算景区接驳大巴。</div>
+  </section>
+
+  <!-- ===== 控制条 ===== -->
+  <section class="controls" aria-label="筛选与排序">
+    <div class="chips" id="chips" role="group" aria-label="筛选">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button class="chip" type="button" data-filter="near" aria-pressed="false">100 km 以内</button>
+      <button class="chip" type="button" data-filter="free" aria-pressed="false">无大门票</button>
+      <button class="chip" type="button" data-filter="shuttle" aria-pressed="false">有接驳车</button>
+      <button class="chip" type="button" data-filter="transit" aria-pressed="false">公交可近</button>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="搜索山名、停车点或开放状态" aria-label="搜索">
+      <select id="sort" aria-label="排序方式">
+        <option value="alt">海拔 高 → 低</option>
+        <option value="altAsc">海拔 低 → 高</option>
+        <option value="km">距离 近 → 远</option>
+        <option value="kmFar">距离 远 → 近</option>
+      </select>
+    </div>
+  </section>
+  <p class="count" id="count" style="margin:12px 0 0">—</p>
+
+  <!-- ===== 表格（宽屏） ===== -->
+  <div class="table-wrap">
+    <table id="table">
+      <colgroup>
+        <col><col><col><col><col><col><col><col><col><col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">名称</th>
+          <th scope="col">海拔 m</th>
+          <th scope="col" class="num">距离 km</th>
+          <th scope="col">停车参考（是否紧缺）</th>
+          <th scope="col">停车费</th>
+          <th scope="col">门票 / 费用</th>
+          <th scope="col">是否开放（元旦预判）</th>
+          <th scope="col">接驳车</th>
+          <th scope="col">公共交通</th>
+          <th scope="col" class="num">徒步往返 km</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- ===== 卡片（窄屏） ===== -->
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="empty">没有符合这个条件的山峰，换个筛选项试试。</div>
+
+  <footer>
+    海拔取主峰常用公开数值，个别点位不同资料有小幅出入；票价为参考，以现场与官方当日公示为准。本表按 2026 年 12 月公开信息整理，出发前请复核预约、封路与防火通告。
+  </footer>
+</div>
+
+<script>
+/* ===== 数据：海拔 m / 里程 km（象山出发）/ 停车 / 停车费 / 门票 / 开放 / 接驳 / 公交 / 徒步 ===== */
+const RAW = [
+  {n:"黄茅尖（龙泉山）", alt:1929, km:340, stop:"游客中心、猎户山庄车位，元旦客流大，紧张", fee:"景区公示收费", ticket:"节假日套票约 198（含景交/索道，浮动）", open:"常规开放；大风、冰雪索道可能停运", shuttle:"景区景交、索道", transit:"龙泉城区班车，末端换乘，不便", hike:"约 3"},
+  {n:"百山祖", alt:1856.7, km:370, stop:"景区停车场，元旦偏紧张", fee:"景区标准收费", ticket:"门票约 65，景交 10 可选", open:"常规开放，恶劣天气闭园", shuttle:"景区景交", transit:"庆元县城班车到景区方向，不便", hike:"约 4"},
+  {n:"清凉峰", alt:1787.4, km:135, stop:"村镇少量车位，节假日常管制不让上山", fee:"村镇现场为准", ticket:"核心保护区禁止私自登顶；外围步道看公告", open:"保护区严格管控，主峰不开放", shuttle:"无常规接驳", transit:"很难，多次转车+长步行", hike:"主峰不可正常往返"},
+  {n:"九龙山（遂昌）", alt:1724.4, km:240, stop:"山脚少量车位，不多", fee:"大多免费", ticket:"免费，公众号预约；仅限指定路线", open:"保护区管控，按指定路线通行", shuttle:"无", transit:"极不方便", hike:"约 8"},
+  {n:"上山头（景宁）", alt:1689.1, km:310, stop:"景南乡、浮亭岗入口车位有限，元旦偏挤", fee:"大多免费", ticket:"无大门票", open:"常规开放，防火冰雪期劝返", shuttle:"无", transit:"县城班车可达附近，不便", hike:"约 6"},
+  {n:"披云山（龙泉）", alt:1680, km:330, stop:"海拔约 1400 m 停车场，约 30 个车位，雾凇日紧张", fee:"免费参考", ticket:"无大门票", open:"常规开放，雨雪临时管控", shuttle:"无常规接驳", transit:"班车极少，不方便", hike:"约 2"},
+  {n:"白马山（遂昌）", alt:1621.4, km:220, stop:"森林公园停车场，冬季雾凇日紧张", fee:"免费参考", ticket:"免费开放", open:"常规开放，冰雪封路则劝返", shuttle:"无", transit:"有山区公交，班次少", hike:"约 5"},
+  {n:"白云尖（泰顺）", alt:1611.3, km:350, stop:"山脚村庄简易车位，数量少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火冰雪期可能关闭", shuttle:"无", transit:"不便", hike:"约 7"},
+  {n:"白鹤尖（云和）", alt:1593.1, km:270, stop:"风电站路边平台，元旦日出雾凇热门，极易紧张；部分时段卡口限行", fee:"大多免费", ticket:"无大门票", open:"常规开放，结冰、管控时禁行", shuttle:"无常规接驳", transit:"不方便", hike:"公路可开到高处，短徒步约 2"},
+  {n:"龙王山（安吉）", alt:1587.4, km:110, stop:"章村入口车位有限，元旦雾凇热门爆满", fee:"部分免费，村民车位约 20 元", ticket:"野线免费；景区另收费", open:"野线常开放，结冰、护林管控可封", shuttle:"无常规接驳", transit:"不方便", hike:"小环线往返约 8"},
+  {n:"牛头山（武义）", alt:1560.2, km:140, stop:"景区停车场，节假日紧张", fee:"景区收费", ticket:"景区门票（参考）", open:"常规开放", shuttle:"景区景交可选", transit:"县城班车到附近，换乘麻烦", hike:"约 5"},
+  {n:"太子尖（临安）", alt:1558, km:153, stop:"驿站车位少，元旦追雾凇极易爆满限流", fee:"驿站一般不单独收费", ticket:"游临安预约，卫生费约 10 元", open:"常规开放，冰雪天气暂停预约", shuttle:"无常规接驳", transit:"不方便", hike:"约 2.4"},
+  {n:"磨心尖（淳安）", alt:1522.5, km:120, stop:"山脚村庄简易车位，少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火冰雪期可能封闭", shuttle:"无", transit:"极不方便", hike:"约 10"},
+  {n:"桐杭岗（安吉）", alt:1506, km:95, stop:"泥岭哨卡路边少量车位；下雪封山下移至大石浪停车场，紧张", fee:"路边免费，山下接驳另付费", ticket:"无大门票", open:"常规开放，积雪结冰会封路", shuttle:"雪天临时村民接驳，非固定", transit:"极不方便", hike:"小环线约 6"},
+  {n:"西天目仙人顶", alt:1505.7, km:80, stop:"景区停车场，元旦客流大，紧张", fee:"约 10 元/天参考", ticket:"门票约 110，景交往返另计", open:"常规开放，冬季有入园截止时间", shuttle:"景区景交车", transit:"公交到天目山方向，末端换乘", hike:"约 7"},
+  {n:"箬寮岘（松阳）", alt:1502.3, km:230, stop:"箬寮原始林游客中心停车场，元旦中等紧张", fee:"景区公示收费", ticket:"景区门票约 60 元", open:"景区常规开放，后山步道恶劣天气关闭", shuttle:"无常规接驳", transit:"城乡班车到李坑，班次极少", hike:"约 7"},
+  {n:"大龙岗（衢州）", alt:1500.3, km:160, stop:"山脚简易车位，很少", fee:"大多免费", ticket:"无大门票", open:"山野管控，看属地通知", shuttle:"无", transit:"不便", hike:"约 9"},
+  {n:"大明山主峰", alt:1489.9, km:135, stop:"游客中心停车场，元旦滑雪+登山客流大，紧张", fee:"景区公示收费", ticket:"套票参考约 55，索道另选", open:"常规开放，冰雪临时管控", shuttle:"景区接驳大巴", transit:"昌化公交后再转车，不便", hike:"约 6"},
+  {n:"牵牛岗（临安）", alt:1489, km:130, stop:"山顶路边停靠，元旦日出观星爆满，容易限流", fee:"路边免费，部分营地收费", ticket:"无大门票", open:"常规开放，冰雪道路管制", shuttle:"无常规接驳", transit:"无直达公交", hike:"公路直达，几乎不用徒步"},
+  {n:"东天目大仙顶", alt:1479.7, km:90, stop:"东门、西门停车场，数量有限", fee:"封顶 10–20 元参考", ticket:"门票+景交另收", open:"常规开放，局部维护关闭", shuttle:"西门有景交", transit:"公交到附近，换乘麻烦", hike:"约 12"},
+  {n:"水门尖（药王山）", alt:1452.6, km:180, stop:"景区停车场，节假日偏挤", fee:"景区收费", ticket:"药王山景区门票", open:"常规开放", shuttle:"景区景交可选", transit:"县城班车换乘", hike:"约 5"},
+  {n:"金紫尖（淳安）", alt:1450.8, km:110, stop:"山脚村落简易车位，少", fee:"大多免费", ticket:"无大门票", open:"野线，防火冰雪期管控", shuttle:"无", transit:"极不方便", hike:"约 11"},
+  {n:"括苍山米筛浪", alt:1382, km:220, stop:"山上平台车位有限，元旦日出热门，非常紧张", fee:"山上停车收费参考", ticket:"无大门票", open:"常规开放，路面结冰劝返", shuttle:"无常规接驳", transit:"临海班车，末端打车", hike:"约 3"},
+  {n:"百丈岭（临安）", alt:1334, km:145, stop:"双石村、转山驿站车位少，元旦雾凇极挤", fee:"村内多免费或少量收费", ticket:"部分入口卫生费约 10 元", open:"山野古道，冰雪防火常临时管控", shuttle:"无常规接驳", transit:"非常不方便", hike:"短路线约 6"},
+  {n:"青梅尖（磐安）", alt:1314, km:140, stop:"山顶风车平台，元旦日出露营热门，紧张", fee:"8 h 内约 15，24 h 约 30", ticket:"无大门票", open:"常规开放，恶劣天气卡口关闭", shuttle:"无常规接驳", transit:"公共交通不便", hike:"公路直达，短徒步约 2"},
+  {n:"大盘尖（金华北山）", alt:1312, km:110, stop:"盘前村、武坪殿村车位有限，冬季雾凇日紧张", fee:"村停车约 10 元参考", ticket:"无大门票", open:"常规开放，结冰劝返", shuttle:"无常规接驳", transit:"公交到北山山脚，后续换乘", hike:"约 8"},
+  {n:"观音尖（桐庐）", alt:1246.5, km:75, stop:"山下村庄路边简易车位，少", fee:"大多免费", ticket:"无大门票", open:"山野路线，防火期管控", shuttle:"无", transit:"不便", hike:"约 9"},
+  {n:"东白山（绍兴）", alt:1194.7, km:130, stop:"廖宅登山口停车场，节假日紧张", fee:"免费为主", ticket:"无大门票", open:"常规开放", shuttle:"无", transit:"东阳有专线班车，班次有限", hike:"约 6"},
+  {n:"华顶山（天台）", alt:1098, km:170, stop:"景区停车场，冬季雾凇时段紧张", fee:"景区收费", ticket:"华顶景区门票", open:"常规开放", shuttle:"景区景交", transit:"天台公交转车，不便", hike:"约 5"},
+  {n:"窑头山（余杭）", alt:1095, km:55, stop:"山脚村落零散车位", fee:"大多免费", ticket:"无大门票", open:"游步道，结冰防火可临时关闭", shuttle:"无", transit:"乡村公交+步行，班次少", hike:"约 8"},
+  {n:"杏梅尖（富阳）", alt:1067.6, km:60, stop:"瑶坞村车位不多", fee:"大多免费", ticket:"无大门票", open:"山野古道，雨雪防火临时关闭", shuttle:"无", transit:"不便", hike:"约 11"},
+  {n:"扑船山（嵊州）", alt:1021, km:115, stop:"山脚村庄简易车位，不多", fee:"大多免费", ticket:"无大门票", open:"游步道常规开放", shuttle:"无", transit:"公交到附近再步行", hike:"约 7"},
+  {n:"鸬鸟山（平天堂）", alt:878, km:70, approx:true, stop:"泗溪入口热门，元旦容易满", fee:"部分免费，部分 10 元/天", ticket:"无大门票", open:"游步道常规开放，结冰半山腰可封", shuttle:"无官方接驳", transit:"良渚转乡村公交，末段步行", hike:"泗溪短路线约 4"}
+];
+
+const ALT_MIN = 800, ALT_MAX = 1929;
+const state = {filter:"all", sort:"alt", q:""};
+
+const byId = id => document.getElementById(id);
+const num = n => Number(n.toFixed(1)).toString();
+
+function matchFilter(m){
+  if(state.filter === "near") return m.km < 100;
+  if(state.filter === "free") return m.ticket.indexOf("无大门票") === 0;
+  if(state.filter === "shuttle") return !/^无/.test(m.shuttle);
+  if(state.filter === "transit") return !/^(极不方便|不便|不方便|很难|无)/.test(m.transit);
+  return true;
+}
+
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  let list = RAW.filter(m => matchFilter(m) && (!q || (m.n + m.stop + m.open + m.transit).toLowerCase().includes(q)));
+  const sorters = {
+    alt:(a,b)=>b.alt-a.alt,
+    altAsc:(a,b)=>a.alt-b.alt,
+    km:(a,b)=>a.km-b.km,
+    kmFar:(a,b)=>b.km-a.km
+  };
+  return list.slice().sort(sorters[state.sort]);
+}
+
+function barW(alt){
+  const p = (alt - ALT_MIN) / (ALT_MAX - ALT_MIN) * 100;
+  return Math.max(4, Math.min(100, p)).toFixed(1) + "%";
+}
+
+function renderTable(list){
+  const rows = list.map(m => {
+    const near = m.km < 100;
+    return `<tr>
+      <td class="name">${m.n}</td>
+      <td class="alt">
+        <span class="alt-val">${m.approx ? "约 " : ""}${num(m.alt)}<span class="u">m</span></span>
+        <span class="alt-bar" aria-hidden="true"><i style="width:${barW(m.alt)}"></i></span>
+      </td>
+      <td class="km${near ? " near" : ""}">${m.km}</td>
+      <td>${m.stop}</td>
+      <td>${m.fee}</td>
+      <td>${m.ticket}</td>
+      <td>${m.open}</td>
+      <td>${m.shuttle}</td>
+      <td>${m.transit}</td>
+      <td class="hike">${m.hike}</td>
+    </tr>`;
+  }).join("");
+  byId("tbody").innerHTML = rows;
+}
+
+function renderCards(list){
+  byId("cards").innerHTML = list.map(m => {
+    const near = m.km < 100;
+    return `<article class="card">
+      <div class="card-top">
+        <span class="card-name">${m.n}</span>
+        <span class="card-alt">${m.approx ? "约 " : ""}<b>${num(m.alt)}</b> m</span>
+      </div>
+      <div class="card-tags">
+        <span class="tag${near ? " near" : ""}">${m.km} km${near ? " · 100 内" : ""}</span>
+        <span class="tag">${m.hike}</span>
+      </div>
+      <div class="card-grid">
+        <span class="k">停车</span><span class="v">${m.stop}</span>
+        <span class="k">停车费</span><span class="v">${m.fee}</span>
+        <span class="k">门票</span><span class="v">${m.ticket}</span>
+        <span class="k">开放</span><span class="v">${m.open}</span>
+        <span class="k">接驳车</span><span class="v">${m.shuttle}</span>
+        <span class="k">公共交通</span><span class="v">${m.transit}</span>
+      </div>
+      <span class="card-bar" aria-hidden="true"><i style="width:${barW(m.alt)}"></i></span>
+    </article>`;
+  }).join("");
+}
+
+function render(){
+  const list = filtered();
+  byId("count").textContent = `当前显示 ${list.length} 座 · 共 ${RAW.length} 座`;
+  byId("empty").classList.toggle("on", list.length === 0);
+  if(list.length){ renderTable(list); renderCards(list); }
+  else { byId("tbody").innerHTML = ""; byId("cards").innerHTML = ""; }
+}
+
+function stats(){
+  byId("statTotal").textContent = RAW.length;
+  byId("statTop").textContent = Math.max(...RAW.map(m => m.alt));
+  byId("statNear").textContent = RAW.filter(m => m.km < 100).length;
+  byId("statFree").textContent = RAW.filter(m => m.ticket.indexOf("无大门票") === 0).length;
+}
+
+byId("chips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if(!btn) return;
+  state.filter = btn.dataset.filter;
+  [...byId("chips").querySelectorAll(".chip")].forEach(b => {
+    b.setAttribute("aria-pressed", String(b === btn));
+  });
+  render();
+});
+
+byId("sort").addEventListener("change", e => {
+  state.sort = e.target.value;
+  render();
+});
+
+byId("q").addEventListener("input", e => {
+  state.q = e.target.value;
+  render();
+});
+
+stats();
+render();
+</script>
+</body>
+</html>
